@@ -8,6 +8,7 @@ Part of [Skills IL](https://github.com/skills-il) — curated AI agent skills fo
 
 | Skill | Description | Scripts | References |
 |-------|-------------|---------|------------|
+| [app-creator](./app-creator/) | Take an App idea or a Next.js repo to a submission-ready App for the Skills IL Apps marketplace: APP.md manifest, rules.json, egress, demo-mode Live demo on Vercel, tag ruleset, listing images, readiness check | `check_ready.py`, `site_build.sh`, `capture_listing_images.mjs` | `manifest-decisions.md`, `submission.md`, `tag-ruleset.md`, `validator-codes.md`, `domain-checklist.md` |
 | [cloudinary-assets](./cloudinary-assets/) | Cloudinary media management: upload, transform, optimize, deliver images and videos via REST API | `upload_asset.py` | `cloudinary-api.md`, `transformations.md` |
 | [idf-date-converter](./idf-date-converter/) | Hebrew/Gregorian date conversion, Israeli holidays, dual-date formatting, business day calculation | `convert_date.py` | `hebrew-calendar.md` |
 | [israeli-agritech-advisor](./israeli-agritech-advisor/) | Developer integration guide: integrate CropX, Netafim GrowSphere, Taranis APIs. Irrigation optimization, crop monitoring, Israeli climate zones | -- | `agritech-apis.md` |
