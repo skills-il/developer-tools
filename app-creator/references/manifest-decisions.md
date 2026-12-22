@@ -114,7 +114,8 @@ result, and never shrink it.
 `phone`, `id_number`, `address`, `salary`). Empty list when it asks for nothing.
 `data.stored_in`: `none` (kept in memory, gone when the page closes), `browser` (localStorage or
 IndexedDB on the user's device), or `user-database` (a database the person running the App
-controls). `<DataLabel personal={...} storedIn="..." />` on the main page must say exactly the
+controls). `references/storage.md` helps choose and lists what an App with a database must ship.
+`<DataLabel personal={...} storedIn="..." />` on the main page must say exactly the
 same. Collect as little as the App needs: an App that never asks for an ID number has nothing to
 lose.
 
@@ -135,4 +136,6 @@ recorded answers instead.
 
 `deploy.env`: each environment variable the App needs, `{ name, description, required }`, names
 in `UPPER_SNAKE_CASE`. `deploy.integrations`: up to three of `supabase`, `neon`, `upstash`.
-Never write a value, only the name: values go in Vercel's environment settings.
+Never write a value, only the name: values go in Vercel's environment settings. Settings that Vercel
+fills in when a database is connected get `required: false`, or the person deploying is asked to
+type them.

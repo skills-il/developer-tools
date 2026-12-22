@@ -64,7 +64,7 @@ Evidence for every external claim: `evidence.json` in this folder.
 - Organisation-level rulesets, bypass actors, push rulesets: not needed for a personal App repo.
 - Vercel Pro features (Password Protection, Custom Domain Suffix, Deployment Protection Exceptions): not needed; mention only that Password Protection would block the demo.
 - Building the App's own business logic (design, features): handled by the user's prompts and AGENTS.md, not by this skill.
-- Production (non-demo) deployment of the real App with real data, databases (`deploy.integrations` supabase/neon/upstash): the listing's Live demo is demo mode only; the skill notes `deploy.env` and integrations must be declared in APP.md but does not set up databases.
+- Creating a real database project for the creator: the listing's Live demo is demo mode only and has none. The skill does cover choosing a store and what an App must ship so that whoever deploys it gets a working database (`references/storage.md`).
 - Reviewer approval process after submission: done by a person at Skills IL; the skill explains only that checks run automatically and a person approves.
 
 ## Known bad figures / common wrong advice
