@@ -41,6 +41,8 @@ Its `docs/changing.md` maps every file named below.
 5. **Saving that admits when it failed.** Show what was typed at once, say when it did not reach the
    database, keep it and try again. Send what changed, not the whole list, or two devices will
    erase each other's work.
+   Give up on a request after some seconds: on a phone it can hang without an error. Deleting
+   everything and restoring a backup are the exception: they replace all of it.
 6. **Backup, restore and delete** that work with the database too.
 7. **A setup guide** for someone who does not write code, `docs/setup.md`: each click, what it costs,
    what to do when it stops working. Say that a free Supabase project is paused after about a week
