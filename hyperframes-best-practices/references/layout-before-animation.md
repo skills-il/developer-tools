@@ -41,6 +41,7 @@ Companion to the "Layout Before Animation" section of SKILL.md. The rule there i
 
 ```js
 // Step 3: Animate INTO those positions
+// (a later scene; on the first scene keep the title visible at frame 0)
 tl.from(".title", { y: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0);
 tl.from(".subtitle", { y: 40, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.2);
 tl.from(".logo", { scale: 0.8, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
@@ -82,3 +83,9 @@ tl.from("#s1-subtitle", { y: 30, opacity: 0, duration: 0.5, ease: "power2.out" }
 // Scene 2 entrance animations
 tl.from("#s2-heading", { x: -40, opacity: 0, duration: 0.6, ease: "expo.out" }, 8.0);
 ```
+
+## Attributes the layout pass understands
+
+When `check` flags something you did on purpose, use the narrowest opt-out: `data-layout-allow-overflow` (the element and everything inside it), `data-layout-bleed="true"` (one intentional crop of text), `data-layout-allow-overlap` (deliberate layering), `data-layout-allow-occlusion` (an element meant to cover text), `data-layout-allow-caption-zone`, `data-layout-allow-safe-zone`, and `data-layout-ignore` (decoration that is never audited).
+
+Related timing attributes: `data-hidden` hides an element from the render, `data-no-timeline` tells the runtime a composition has no GSAP timeline, and `data-playback-rate` (0.1 to 10) speeds media up or down.

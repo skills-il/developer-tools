@@ -5,8 +5,7 @@
 // report on it, and asserts the AA verdict per element. Expected ratios were
 // cross-checked against `npx hyperframes check` on HyperFrames 0.8.138.
 //
-// Usage (from a HyperFrames project root, so @hyperframes/* and sharp resolve,
-// or with HYPERFRAMES_SKILL_BOOTSTRAP_DEPS=1):
+// Usage (from a HyperFrames project root, so @hyperframes/* and sharp resolve):
 //   node <skill-dir>/scripts/test/contrast-report.regression.mjs
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

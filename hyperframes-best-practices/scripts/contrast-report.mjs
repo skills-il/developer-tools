@@ -8,6 +8,8 @@
 //   - contrast-report.json  (machine-readable, one entry per text element × sample)
 //   - contrast-overlay.png  (sprite grid; magenta=fail AA, yellow=pass AA only, green=AAA)
 //
+// Upstream removed this script after that commit; re-tested on HyperFrames 0.10.63
+// (2026-12-23), comment added, no code change.
 // Vendored from heygen-com/hyperframes skills/hyperframes-creative/scripts @ d94708e
 // (Apache-2.0). Modified by skills-il on 2026-10-07:
 //   1. Relative luminance uses the WCAG 2.2 sRGB threshold 0.04045 (was 0.03928).

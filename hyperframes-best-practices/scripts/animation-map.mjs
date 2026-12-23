@@ -5,6 +5,8 @@
 // tweens, samples bboxes at N points per tween, computes flags and
 // human-readable summaries. Outputs a single animation-map.json.
 //
+// Upstream removed this script after that commit; re-tested on HyperFrames 0.10.63
+// (2026-12-23), comment added, no code change.
 // Vendored from heygen-com/hyperframes skills/hyperframes-animation/scripts @ d94708e (Apache-2.0).
 // Modified by skills-il on 2026-10-07: usage path, and em dashes in comments and
 // messages replaced. No functional change.

@@ -3,6 +3,8 @@
 // first, then from node_modules beside the script, $HYPERFRAMES_SKILL_NODE_MODULES
 // and PATH-adjacent node_modules.
 //
+// Upstream removed this script after that commit; re-tested on HyperFrames 0.10.63
+// (2026-12-23), comment added, no code change.
 // Vendored from heygen-com/hyperframes skills/*/scripts @ d94708e (Apache-2.0).
 // Modified by skills-il on 2026-10-07 (also em dashes replaced): upstream could bootstrap missing packages with a temporary
 // `npm install`. This copy never spawns a process; when a package is missing it

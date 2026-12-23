@@ -34,7 +34,6 @@ Yellow marker sweep behind text. The most common mode.
   bottom: 0;
   background: #fdd835;
   opacity: 0.35;
-  transform: scaleX(0);
   transform-origin: left center;
   border-radius: 3px;
   z-index: 0;
@@ -46,8 +45,8 @@ Yellow marker sweep behind text. The most common mode.
 ```
 
 ```js
-// Sweep in from left
-tl.to("#hl-1", { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.6);
+// Sweep in from left. For Hebrew set transform-origin: right center on the bar
+tl.fromTo("#hl-1", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.6);
 
 // Optional: skew for hand-drawn feel
 // gsap.set("#hl-1", { skewX: -2 });
@@ -58,8 +57,9 @@ tl.to("#hl-1", { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.6);
 Stagger bars across multiple lines:
 
 ```js
-tl.to(
+tl.fromTo(
   ".mh-highlight-bar",
+  { scaleX: 0 },
   {
     scaleX: 1,
     duration: 0.5,
@@ -96,7 +96,6 @@ Hand-drawn circle around text. Use `border-radius: 50%` with a slight rotation f
   left: 50%;
   width: 130%;
   height: 160%;
-  transform: translate(-50%, -50%) rotate(-3deg) scale(0);
   border: 3px solid #e53935;
   border-radius: 50%;
   pointer-events: none;
@@ -106,8 +105,9 @@ Hand-drawn circle around text. Use `border-radius: 50%` with a slight rotation f
 
 ```js
 // Circle scales in with a wobble
-tl.to(
+tl.fromTo(
   "#circle-1",
+  { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0, rotation: -3 },
   {
     scale: 1,
     rotation: -3,
@@ -227,7 +227,7 @@ Wavy SVG underlines and strikethroughs that draw themselves via `stroke-dashoffs
       stroke-linecap="round"
     />
   </svg>
-</div>
+</span>
 ```
 
 ```css
@@ -286,7 +286,7 @@ Cross-hatch lines over de-emphasized text. Multiple angled lines create a "cross
 ```html
 <span class="mh-sketchout-wrap">
   <span class="mh-sketchout-text">old price</span>
-  <span class="mh-sketchout-lines" id="sketchout-1">
+  <span class="mh-sketchout-lines" data-layout-allow-occlusion id="sketchout-1">
     <span class="mh-sketchout-line mh-sketchout-fwd"></span>
     <span class="mh-sketchout-line mh-sketchout-bwd"></span>
   </span>
@@ -319,21 +319,15 @@ Cross-hatch lines over de-emphasized text. Multiple angled lines create a "cross
   width: 100%;
   height: 2px;
   background: #e53935;
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-.mh-sketchout-fwd {
-  transform: scaleX(0) rotate(-12deg);
-}
-.mh-sketchout-bwd {
-  transform: scaleX(0) rotate(12deg);
+  transform-origin: center;
 }
 ```
 
 ```js
-// Forward slash draws first
-tl.to(
+// Forward slash draws first. GSAP owns the transform, so none is set in CSS
+tl.fromTo(
   "#sketchout-1 .mh-sketchout-fwd",
+  { scaleX: 0, rotation: -12 },
   {
     scaleX: 1,
     duration: 0.3,
@@ -343,8 +337,9 @@ tl.to(
 );
 
 // Backward slash follows
-tl.to(
+tl.fromTo(
   "#sketchout-1 .mh-sketchout-bwd",
+  { scaleX: 0, rotation: 12 },
   {
     scaleX: 1,
     duration: 0.3,

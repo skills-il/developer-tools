@@ -6,8 +6,8 @@ A transition tells the viewer how two scenes relate. A crossfade says "this cont
 
 These are non-negotiable for every multi-scene composition:
 
-1. **Every composition uses transitions.** No exceptions. Scenes without transitions feel like jump cuts.
-2. **Every scene uses entrance animations.** Elements animate IN via `gsap.from()`, opacity, position, scale, etc. No scene should pop fully-formed onto screen.
+1. **Default to a transition.** Hard cuts suit punch-ins and beat cuts; keep them to about a third of the seams.
+2. **Every scene uses entrance animations.** Elements animate IN via `gsap.from()`, opacity, position, scale, etc. The one exception is frame 0 of the video, where the hook is already on screen (it is the thumbnail).
 3. **Exit animations are BANNED** except on the final scene. Do NOT use `gsap.to()` to animate elements out before a transition fires. The transition IS the exit. Outgoing scene content must be fully visible when the transition starts, the transition handles the visual handoff.
 4. **Final scene exception:** The last scene MAY fade elements out (e.g., fade to black at the end of the composition). This is the only scene where exit animations are allowed.
 

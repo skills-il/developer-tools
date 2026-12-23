@@ -55,7 +55,6 @@ In compositions:
 <audio
   id="narration"
   data-start="0"
-  data-duration="auto"
   data-track-index="2"
   src="narration.wav"
   data-volume="1"

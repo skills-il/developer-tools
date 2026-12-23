@@ -6,6 +6,8 @@ Named visual identities for HyperFrames videos. Each style is grounded in a real
 
 **How to use:** Reference the style in your scene plan. Translate the style's principles into concrete composition decisions, palette choice, font selection, entrance patterns, transition type, ambient motion feel.
 
+**In Hebrew:** the named typefaces are Latin, Hebrew has no capitals, and wide tracking breaks words apart. Keep the palette, grid and motion, and swap in a Hebrew family from [references/typography.md](references/typography.md) with weight and size for emphasis.
+
 ## Quick Reference
 
 | Style           | Mood                  | Best for                           | Primary shader                    |

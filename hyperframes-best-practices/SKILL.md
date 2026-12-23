@@ -12,19 +12,21 @@ HTML is the source of truth for video. A composition is an HTML file with `data-
 
 ## Problem
 
-Building HTML-based videos with Hebrew text requires declaring a Hebrew Google font in a form the linter accepts (no Hebrew family is pre-bundled), explicit `dir="rtl"` on Hebrew containers, mirrored GSAP entrance directions, and Hebrew caption sync via Whisper, none of which HyperFrames documents out of the box. Hebrew voiceover is a separate gap: the local Kokoro fallback does not support Hebrew (its `SUPPORTED_LANGS` tuple holds 9 locales: en-us, en-gb, es, fr-fr, hi, it, pt-br, ja, zh), so Hebrew narration must come from a cloud TTS provider: the media-use audio engine (automatic order HeyGen Starfish, then ElevenLabs, then Kokoro; Gemini TTS, whose language table lists Hebrew, is an explicit `"provider": "gemini"` choice outside that order), or any external service whose file you import as an `<audio>` element. The `hyperframes tts` command itself is local-only and has no provider argument.
+Building HTML-based videos with Hebrew text requires declaring a Hebrew Google font in a form the linter accepts (Heebo, Rubik and Assistant are not bundled), explicit `dir="rtl"` on Hebrew containers, mirrored GSAP entrance directions, and Hebrew caption sync via Whisper, none of which HyperFrames documents out of the box. Hebrew voiceover is a separate gap: `hyperframes tts` runs a local Kokoro model that does not support Hebrew, so narration comes from Gemini TTS through the media-use audio engine, or from any external service or a recording imported as an `<audio>` element.
 
 ## Hebrew and RTL
 
 <HARD-GATE>
-**Never put `dir="rtl"` (or `dir="auto"`) on the `<html>` element.** It previews correctly, snapshots correctly, and can then render a fully blank black MP4, whose only tell is a file far smaller than expected. Upstream ships this as a severity-`error` lint rule, `html_dir_attribute_breaks_render`, with the note "a confirmed, silent failure". On HyperFrames 0.8.138 our local test render of such a file recovered after the renderer flagged a "suspect small frame" at frame 0, but treat that as a safety net, not a fix: the rule stands, and `render` only blocks on it with `--strict`. Keep `lang="he"` on `<html>`, and scope direction to the elements that hold text: `dir="rtl"` on the composition root div, on Hebrew text containers, and on caption word spans. Text still shapes correctly, because the browser's bidi algorithm runs off the element's own direction. This is the single highest-cost mistake available in a Hebrew composition, and it is reachable only from Hebrew.
+**Every row of separately wrapped Hebrew words needs `dir="rtl"` on the row itself (or an ancestor), not only on the word spans.** Captions, karaoke and word-by-word titles put each word in its own `inline-block` or flex item, and an LTR row lays those out left to right, so "שלום עולם יפה" renders as "יפה עולם שלום". Lint warns (`rtl_word_row_missing_dir`, HyperFrames 0.10.33+) only when the words are written in the HTML. When a script injects them, the usual caption pattern, `check --strict` passes with no warning and the reversed sentence ships (measured on 0.10.63). Put `dir="rtl"` on the composition root div, then look at a `snapshot` frame with a full caption group on screen.
 </HARD-GATE>
+
+Keep `lang="he"` on `<html>`. `dir="rtl"` on `<html>` is safe from 0.8.168 on: upstream dropped the lint error `html_dir_attribute_breaks_render` and added a render test, and our 0.10.63 render was correct. On an older CLI it could render a black MP4, so upgrade or keep `dir` on the root div, which works everywhere.
 
 For Hebrew and RTL compositions, load [references/hebrew-rtl.md](./references/hebrew-rtl.md). It covers Hebrew font loading (declare the family with a Google Fonts `<link>`; the compiler embeds it at build time), `dir="rtl"` scoping, GSAP x-axis mirroring, Hebrew caption sync via `hyperframes transcribe --language he`, Hebrew voiceover via external TTS, and bidirectional text with `<bdi>`.
 
 ## Host Capabilities
 
-Every gate in this skill (`npx hyperframes check`, `render`, `transcribe`, `normalize-audio`, `doctor`, and the two bundled Node scripts) is a shell command needing a local Node 22+ and FFmpeg install. Split your expectations by host:
+Every gate in this skill (`npx hyperframes check`, `render`, `transcribe`, `normalize-audio`, `doctor`, and the two bundled Node scripts) is a shell command needing a local Node 22.19+ and FFmpeg install. Split your expectations by host:
 
 | Host tier | Hosts | What you get |
 |---|---|---|
@@ -35,7 +37,7 @@ On a no-shell host, say so up front and hand the user the commands to run; the H
 
 ## Approach
 
-Before writing HTML, settle in order: what the viewer should experience (arc, key beats), the structure (which scenes are sub-compositions, what each track carries), the timing (what drives duration, where transitions land), then the layout (end state first, see below), and only then the animation. For small edits (a color, one duration, one element), skip straight to the rules.
+Before writing HTML, settle in order: what the viewer should experience (arc, key beats), the structure (which scenes are sub-compositions, what each track carries), the timing (what drives duration, where transitions land), then the layout (end state first, see below), and only then the animation. For small edits, skip straight to the rules.
 
 ### Visual Identity Gate
 
@@ -53,7 +55,7 @@ Check in this order:
    - Any specific brand colors, fonts, or visual references?
      Then generate a minimal DESIGN.md from the answers.
 
-Every composition must trace its palette and typography back to a DESIGN.md, visual-style.md, or explicit user direction. If you're reaching for `#333`, `#3b82f6`, or `Roboto`, you skipped this step.
+Every composition must trace its palette and typography back to a DESIGN.md, visual-style.md, or explicit user direction.
 </HARD-GATE>
 
 For motion defaults, sizing, entrance patterns, and easing, follow [house-style.md](./house-style.md). The house style handles HOW things move. The DESIGN.md handles WHAT things look like.
@@ -75,7 +77,7 @@ The worked example (right and wrong CSS, entrance and exit tweens) and the two e
 
 ## Data Attributes
 
-Synced to upstream `skills/hyperframes-core/references/data-attributes.md`; read that file for the full list (`data-automation`, `data-link`, variables).
+Synced to upstream 0.10.63. Full list: upstream `docs/concepts/data-attributes.mdx` and `skills/hyperframes/references/format.md`.
 
 ### All Clips
 
@@ -99,7 +101,7 @@ The visibility window is half-open, `[start, start + duration)`: a clip is hidde
 
 | Attribute                    | Required                                        | Values                                       |
 | ---------------------------- | ----------------------------------------------- | -------------------------------------------- |
-| `data-composition-id`        | Yes on the root (matches its `window.__timelines` key); recommended on a host | Unique composition ID |
+| `data-composition-id`        | Yes on the root (matches its `window.__timelines` key); on a host, the same id as its scene | Unique composition ID |
 | `data-width` / `data-height` | Yes on the root; a host may omit them (backfilled from the loaded file) | 1920x1080 or 1080x1920 |
 | `data-duration`              | Root: unless the runtime can infer it (registered timeline, timed clips); host: yes | Takes precedence over GSAP timeline duration |
 | `data-composition-src`       | Yes on a host                                   | Path to the sub-composition HTML file        |
@@ -114,7 +116,7 @@ The runtime clones only the `<template>` contents into the host slot, so sub-com
 ```html
 <template>
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;800&display=swap");
+    /* Heebo comes from the <link> in index.html */
     #root { position: absolute; inset: 0; font-family: "Heebo", sans-serif; }
   </style>
   <div id="root" data-composition-id="my-comp" data-width="1080" data-height="1920" dir="rtl">
@@ -128,7 +130,7 @@ The runtime clones only the `<template>` contents into the host slot, so sub-com
 </template>
 ```
 
-Everything the runtime needs (styles, markup, scripts) goes inside `<template>`; the file's `<head>` is discarded, and GSAP is loaded once by the host.
+Everything the runtime needs (styles, markup, scripts) goes inside `<template>`, and GSAP is loaded once by the host. The host's `data-composition-id`, the scene root's and the `window.__timelines` key must be the same id: on a mismatch the scene can render as static frames. Inside a sub-composition use `fromTo`, not `from`: the host re-seeks the scene, and `from` records its start state once, so it drifts.
 
 Load in root: `<div id="el-1" data-composition-id="my-comp" data-composition-src="compositions/my-comp.html" data-start="0" data-duration="10"></div>`
 
@@ -151,11 +153,11 @@ Silent footage and b-roll are `muted playsinline`. Footage whose own sound you w
 
 ## Rules (Non-Negotiable)
 
-**Deterministic:** No `Math.random()`, `Date.now()`, `new Date()`, `performance.now()`, `requestAnimationFrame`, `gsap.utils.random()` or `"random(...)"` tween values; each is a lint error, and a lint error stops `check` early. Use a seeded PRNG (e.g. mulberry32).
+**Deterministic:** No `Math.random()`, `Date.now()`, `new Date()`, `performance.now()`, `requestAnimationFrame`, `gsap.utils.random()` or `"random(...)"` tween values; each is a lint error. Use a seeded PRNG (e.g. mulberry32).
 
 **GSAP:** Prefer transforms and `opacity`. Never tween `display`, `visibility` or `autoAlpha` on a clip element (lint error `gsap_animates_clip_element`), animate a child instead, and never call `video.play()`/`audio.play()`.
 
-**Animation conflicts:** Never animate the same property on the same element from multiple timelines simultaneously.
+**Animation conflicts:** Never put a CSS `transform` on an element whose transform GSAP tweens (lint error `gsap_css_transform_conflict`; `fromTo` is exempt). Never animate the same property on the same element from multiple timelines simultaneously.
 
 **No `repeat: -1`:** Without a finite root `data-duration` it is a lint error (`gsap_infinite_repeat`) and render planning can fail; with one it is only a warning, but a finite count is still the safe default. Count with `Math.floor`, never `Math.ceil`: `repeat: Math.max(0, Math.floor(Math.round((available / cycle) * 1000) / 1000) - 1)`, where `available` is the duration left after the tween's start offset and `cycle` includes any `repeatDelay` (the rounding stops float error such as `0.3 / 0.1` flooring to 2). Upstream lints the `Math.ceil(...) - 1` form as `gsap_repeat_ceil_overshoot`, because ceil runs one cycle past the end and the last cycle is cut mid-motion.
 
@@ -179,8 +181,8 @@ Silent footage and b-roll are `muted playsinline`. Footage whose own sound you w
 
 Every multi-scene composition MUST follow ALL of these rules. Violating any one of them is a broken composition.
 
-1. **ALWAYS use transitions between scenes.** No jump cuts. No exceptions.
-2. **ALWAYS use entrance animations on every scene.** Every element animates IN via `gsap.from()`. No element may appear fully-formed. If a scene has 5 elements, it needs 5 entrance tweens.
+1. **Default to a transition between scenes.** Hard cuts suit punch-ins and beat cuts; keep them to about a third of the seams.
+2. **ALWAYS use entrance animations on every scene.** Every element animates IN via `gsap.from()` (`fromTo` in a sub-composition). **One exception, frame 0 of the video:** it is the thumbnail on social players, so the hook line or key image is already on screen at 0s and gets emphasis motion instead of an entrance. `check` warns `first_frame_empty` when only the background shows.
 3. **NEVER use exit animations** except on the final scene. This means: NO `gsap.to()` that animates opacity to 0, y offscreen, scale to 0, or any other "out" animation before a transition fires. The transition IS the exit. The outgoing scene's content MUST be fully visible at the moment the transition starts.
 4. **Final scene only:** The last scene may fade elements out (e.g., fade to black). This is the ONLY scene where `gsap.to(..., { opacity: 0 })` is allowed.
 
@@ -188,7 +190,7 @@ Wrong and right code for rule 3 is in [references/layout-before-animation.md](re
 
 ## Animation Guardrails
 
-- Offset first animation 0.1-0.3s (not t=0)
+- Offset the first entrance 0.1-0.3s (not t=0), with the opening hook already visible
 - Vary eases across entrance tweens, use at least 3 different eases per scene
 - Don't repeat an entrance pattern within a scene
 - Avoid full-screen linear gradients on dark backgrounds (H.264 banding, use radial or solid + localized glow)
@@ -199,10 +201,10 @@ When no `visual-style.md` or animation direction is provided, follow [house-styl
 
 ## Typography and Assets
 
-- **Fonts:** 18 families (Inter, Roboto, Montserrat and others, none Hebrew) are pre-bundled. Any other family, every Hebrew one included, must be declared, or lint fires `font_family_without_font_face`. See the Hebrew font Gotcha below.
+- **Fonts:** 18 families (Inter, Roboto, Montserrat and others) are pre-bundled, and only Open Sans among them has Hebrew. Any other family, Heebo, Rubik and Assistant included, must be declared, or lint fires `font_family_without_font_face`. See the Hebrew font Gotcha below.
 - Never put `crossorigin` on `<video>`/`<audio>`: lint rejects it (`media_crossorigin_breaks_preview`, error), because it can blank the media in Studio preview. It is only for reading pixels back from a CORS host.
-- For dynamic text overflow, use `window.__hyperframes.fitTextFontSize(text, { maxWidth, fontFamily, fontWeight })`. It returns an object `{ fontSize, fits }`, not a number, so read `.fontSize`. The full option set is `maxWidth, baseFontSize, minFontSize, fontWeight, fontFamily, step`. Defaults are `maxWidth: 1600` and `fontFamily: "Outfit"`, so a portrait Hebrew caption must pass both
-- Asset paths are root-relative everywhere, sub-compositions included (`assets/narration-he.wav`). A `../` path is a lint error (`invalid_parent_traversal_in_asset_path`): compositions are served with the project root as their base URL
+- For dynamic text overflow, use `window.__hyperframes.fitTextFontSize(text, { maxWidth, fontFamily, fontWeight })`. It returns an object `{ fontSize, fits }`, not a number, so read `.fontSize`. The full option set is `maxWidth, baseFontSize, minFontSize, fontWeight, fontFamily, step`. Defaults are `maxWidth: 1600` and `fontFamily: "Outfit"`, so a portrait Hebrew caption must pass both (`maxWidth: 660` fits the 9:16 clear area)
+- Asset paths are root-relative everywhere, sub-compositions included (`assets/narration-he.wav`). A `../` path that leaves the project is a lint error (`invalid_parent_traversal_in_asset_path`)
 
 ## Editing Existing Compositions
 
@@ -212,13 +214,14 @@ When no `visual-style.md` or animation direction is provided, follow [house-styl
 
 ## Output Checklist
 
-For a Reel, start from `npx hyperframes init <name> --resolution portrait`: changing only `data-width`/`data-height` leaves `html`, `body` and the viewport meta at 1920x1080, and a stale `body { overflow: hidden }` clips the frame while lint only warns (`root_dimensions_mismatch`). `npx hyperframes catalog` and `npx hyperframes add <name>` install ready-made registry blocks (transitions among them); their names and tags are English, so search in English.
+For a Reel, start from `npx hyperframes init <name> --resolution portrait`: changing only `data-width`/`data-height` leaves `html`, `body` and the viewport meta at 1920x1080, and a stale `body { overflow: hidden }` clips the frame while lint only warns (`root_dimensions_mismatch`). `npx hyperframes catalog` and `npx hyperframes add <name>` install ready-made registry blocks (transitions among them); their names and tags are English, so search in English. The `caption-*` components lay Hebrew words out in reverse; read references/hebrew-rtl.md first.
 
 - [ ] Previewed with `npx hyperframes preview`, where a Hebrew reader catches word order, bidi and font fallback before paying for a render
-- [ ] `npx hyperframes check --strict` passes (plain `check` while iterating; for Reels add `--caption-zone` with a `seek` list to keep headlines out of the caption band, see references/hebrew-rtl.md). A timed root-level element with nested layout raises the warning `nested_structure_needs_subcomposition`; untimed scene divs driven by the root timeline (the transitions catalog pattern) do not. It runs lint, runtime, layout, motion and the WCAG contrast pass in one browser session, but a lint error stops it before that session ("Browser session never ran"), so the other passes silently report nothing. `--strict` also fails on warnings such as `root_dimensions_mismatch`. `validate`, `inspect` and `layout` are compatibility aliases; `lint` is not
+- [ ] `npx hyperframes check --strict` passes (plain `check` while iterating). On a 9:16 frame it also warns `outside_safe_zone` when text enters the TikTok, Reels or Shorts UI; Hebrew hits the right-hand action rail first, see references/hebrew-rtl.md. A timed root-level element with nested layout raises the warning `nested_structure_needs_subcomposition`; untimed scene divs driven by the root timeline (the transitions catalog pattern) do not. It runs lint, runtime, layout, motion, WCAG contrast, craft and audio passes in one browser session. A lint error fails it but the other passes still run; only `root_missing_composition_id` skips them ("Browser validation skipped"), and older CLIs such as 0.8.138 skipped them on any lint error. `--strict` also fails on lint warnings, but **never** on `outside_safe_zone` or craft findings such as `first_frame_empty`: it exits 0 with them, so read the output and fix them. `validate`, `inspect` and `layout` are deprecated
+- [ ] A `npx hyperframes snapshot --at <seconds>` frame of each caption group and word-by-word title was read by eye: word order is right (the Hebrew HARD-GATE above)
 - [ ] Contrast failures fixed (see Quality Checks below)
 - [ ] Animation choreography verified (see Quality Checks below)
-- [ ] Rendered with `npx hyperframes render --strict`. Without `--strict`, render encodes straight through lint errors, `html_dir_attribute_breaks_render` included. Output flags: `--fps` (else the root `data-fps`, else 30), `--quality draft|looks|delivery` (default `looks`, CRF 16), `--format mp4|webm|mov|gif|png-sequence|hls`, `--crf`, and `--resolution portrait|portrait-4k`, whose aspect ratio must match the composition
+- [ ] Rendered with `npx hyperframes render --strict`. Without `--strict`, render encodes straight through lint errors. Output flags: `--fps` (else the root `data-fps`, else 30), `--quality draft|looks|delivery` (default `looks`, CRF 16), `--format mp4|webm|mov|gif|png-sequence|hls`, `--crf`, and `--resolution portrait|portrait-4k`, whose aspect ratio must match the composition
 
 ## Quality Checks
 
@@ -238,7 +241,7 @@ WCAG 2.2 asks 4.5:1 for normal text and 3:1 for large text, meaning 18pt (24px) 
 - Stay within the palette family, don't invent a new color, adjust the existing one
 - Re-run `hyperframes check` until clean
 
-Use `--no-contrast` only while iterating, and `--snapshots` to persist the five audited frames as PNGs under `snapshots/`.
+Use `--no-contrast` only while iterating, and `--snapshots` to persist the audited frames as PNGs under `.hyperframes/artifacts/snapshots/`.
 
 ### Animation Map
 
@@ -270,7 +273,7 @@ For GSAP timeline patterns and easing, follow [house-style.md](./house-style.md)
 
 ## Bundled Scripts
 
-`scripts/` holds two Node tools vendored from upstream at `d94708e` (`animation-map.mjs` with its helper `animation-map-sampling.mjs`, `contrast-report.mjs`, and the shared `package-loader.mjs`). Run them from the project root and point at the skill folder; they resolve `@hyperframes/producer`, `@hyperframes/core` and `sharp` from your working directory first. A fresh `hyperframes init` project has no `node_modules`, so install them first; if one is missing the script stops and prints the exact `npm install` line. Unlike upstream, this copy never spawns an install itself.
+`scripts/` holds two Node tools vendored from upstream at `d94708e` and re-tested against 0.10.63 (upstream has since removed them, so this copy is the maintained one) (`animation-map.mjs` with its helper `animation-map-sampling.mjs`, `contrast-report.mjs`, and the shared `package-loader.mjs`). Run them from the project root and point at the skill folder; they resolve `@hyperframes/producer`, `@hyperframes/core` and `sharp` from your working directory first. A fresh `hyperframes init` project has no `node_modules`, so install them first; if one is missing the script stops and prints the exact `npm install` line. Unlike upstream, this copy never spawns an install itself.
 
 ```bash
 # Portrait (TikTok / Reels). BOTH scripts default to a 1920x1080 viewport, so a
@@ -287,37 +290,38 @@ Both also accept `--fps` (default 30). Match it to your render, and set `data-fp
 | `scripts/animation-map.mjs` | Enumerates every tween in `window.__timelines`, samples bounding boxes, and emits `animation-map.json` with per-tween summaries, an ASCII timeline, stagger detection, dead zones and flags. |
 | `scripts/contrast-report.mjs` | WCAG 2.2 audit with a `contrast-overlay.png` sprite grid (magenta fails AA, yellow AA only, green AAA, grey unmeasured), which `check` does not produce; `check` stays the gate. Exits 1 on an AA failure, 3 when text could not be measured (unparseable color, transparent backdrop), never passing it. Its verdicts matched `check` on the cases in `scripts/test/contrast-report.regression.mjs`. |
 
-Both require Node 22+ (the producer package declares `"engines": { "node": ">=22" }`).
+Both require Node 22.19+ (the producer package declares `"node": ">=22.19.0"`).
 
 ## Gotchas
 
-These are agent failure modes specific to Hebrew/RTL HyperFrames work. Generic HyperFrames gotchas (see upstream) still apply.
-
-- **Declare every Hebrew font with a Google Fonts `<link>`; don't rely on a bare `font-family: 'Heebo'`.** No Hebrew family is pre-bundled. A bare family still renders locally, because the compiler fetches it (`packages/core/src/fonts/deterministicFonts.ts`), but lint raises `font_family_without_font_face` at severity error, and that error stops `npx hyperframes check` before its browser session, so the contrast, layout and motion passes never run (measured on 0.8.138). The `<link>` is lint-clean, and the compiler fetches exactly the linked weights at build time (as it fetches a bare family) and injects deterministic `@font-face` rules. Lint checks each file alone, so every sub-composition that names a Hebrew family needs its own `@import` at the top of the `<style>` inside its `<template>` (a sub-composition's `<head>` is discarded). Details in references/hebrew-rtl.md.
-- **Don't reach for the built-in `hyperframes tts` command for Hebrew narration.** It is local-only, described upstream as "Generate speech audio from text using a local AI model (Kokoro-82M)", and its arguments are exactly `input, text-file, output, voice, speed, lang, list, json`. There is no provider argument, so no environment variable can make this command speak Hebrew. Kokoro maps 9 locales via voice-ID prefix, `a`=American English, `b`=British English, `e`=Spanish, `f`=French, `h`=Hindi, `i`=Italian, `j`=Japanese, `p`=Brazilian Portuguese, `z`=Mandarin. Hebrew is not among them. Two paths that do work: (a) the media-use audio engine, whose automatic order is HeyGen Starfish, then ElevenLabs (needs `ELEVENLABS_API_KEY` **and** the `elevenlabs` Python module importable), then local Kokoro, plus Gemini TTS as an explicit `"provider": "gemini"` with `"lang": "he"` (Google lists Hebrew for its 3.8 TTS models). `hyperframes doctor` checks only the Kokoro dependencies, so it cannot show the cloud pick. (b) Generate the WAV/MP3 with any external service (ElevenLabs, OpenAI TTS, Google Cloud TTS Hebrew) and drop the file into the composition as a normal `<audio>` clip. Path (b) is the one that works with no account and no Python deps.
+- **Declare every Hebrew font with a Google Fonts `<link>`; don't rely on a bare `font-family: 'Heebo'`.** A bare family still renders locally, because the compiler fetches it (`packages/core/src/fonts/deterministicFonts.ts`), but lint raises `font_family_without_font_face` at severity error, so `check` and `render --strict` fail. The `<link>` is lint-clean, and the compiler fetches exactly the linked weights at build time (as it fetches a bare family) and injects deterministic `@font-face` rules. The `<link>` in `index.html` covers every sub-composition from 0.8.222 on (measured on 0.10.63); an older CLI needs an `@import` inside each `<template>` `<style>`. Details in references/hebrew-rtl.md.
+- **Don't reach for the built-in `hyperframes tts` command for Hebrew narration.** It runs Kokoro-82M locally and has no provider argument, so no environment variable can make it speak Hebrew. Two paths do: (a) the upstream media-use audio engine with an explicit `"provider": "gemini"` and `"lang": "he"` (request file and command in references/hebrew-rtl.md); listen to it before you ship. Don't rely on the engine's automatic order (HeyGen Starfish, ElevenLabs, Kokoro) for Hebrew: its ElevenLabs path is fixed to `eleven_multilingual_v2`, which does not list Hebrew, and Starfish is untested. (b) Any external service, or a human recording, imported as a normal `<audio>` clip. Every cloud service needs its own account or key.
 - **Always pass `--language he` to `transcribe`.** The default model is `small.en`, and without `--language` the CLI forces English, so a Hebrew file comes back as English text. With `--language he` the CLI swaps any `.en` model for its multilingual twin, and `--engine auto` falls back to Whisper because Parakeet has no Hebrew. Use `npx hyperframes transcribe audio.wav --model medium --language he` (`small` is weak for Hebrew ASR; `large-v3` for noisy audio). **`references/captions.md` is upstream text and prescribes a flat `--model small`; for Hebrew that rule is superseded by this one**, because per-word effects (karaoke, slam, marker sweep) key off word boundaries that `small` gets wrong.
-- **Don't forget `dir="rtl"` on Hebrew text containers and on each sub-composition's own root.** A sub-composition inherits the host's direction in the full render, but not when that file is rendered or snapshotted alone. GSAP `x:` tweens also don't auto-mirror. A title that uses `gsap.from({x: -80})` enters from the left in both LTR and RTL, for Hebrew, flip to `x: 80` so it enters from the right, matching reading direction.
+- **Don't forget `dir="rtl"` on Hebrew text containers, word rows and each sub-composition's own root.** A sub-composition inherits the host's direction in the full render, but not when that file is rendered or snapshotted alone. GSAP `x:` tweens also don't auto-mirror. A title that uses `gsap.from({x: -80})` enters from the left in both LTR and RTL, for Hebrew, flip to `x: 80` so it enters from the right, matching reading direction.
 - **Don't "fix" a Hebrew entrance because `animation-map.mjs` says it moves the wrong way.** The map describes motion from screen-space bounding-box deltas, with no notion of writing direction. In an RTL composition a correct Hebrew entrance, `gsap.from(".subtitle", { x: 80 })` so the text flies in from the right, is reported as moving left (for example `moves 32px left`; the pixel figure varies with sampling). That prose is accurate about pixels and misleading about intent. Read the summaries for choreography and flags, not for direction, and never flip a tween's sign to make the wording read "right".
-- **Hebrew narration over a music bed: group the voices, then generate the carve.** Put only the voiceover clips in an audio group (`data-audio-group="voiceover"`); never the music, SFX or the bed itself. The bed is ducked by a carve, but a hand-written `data-fx-carve` does nothing: upstream says the carve's own settings "are never read at playback", only the `data-fx-chain` and `data-automation` it generates play. Generate it with Studio's carve module or upstream's `skills/hyperframes-audio/scripts/carve.mjs --comp index.html`, and confirm both attributes were written before rendering. Without either, put a `data-automation` volume lane on the bed. Loudness: `npx hyperframes normalize-audio --target <element-id> --lufs -16 --write` (`--target` is the clip id; `--lufs` defaults to -16).
-- **Don't paste English brand names into Hebrew paragraphs without `<bdi>` or `unicode-bidi: isolate`.** Without isolation, the Unicode bidi algorithm reorders mixed-direction runs and can place punctuation on the wrong side of the brand name or visually reverse it. Wrap brand names: `הצטרפו ל־<bdi>HyperFrames</bdi> עכשיו`.
+- **Hebrew narration over a music bed: group the voices, then generate the carve.** Put only the voiceover clips in an audio group (`data-audio-group="voiceover"`); never the music, SFX or the bed itself. The bed is ducked by a carve, but a hand-written `data-fx-carve` does nothing: only the `data-fx-chain` and `data-automation` it generates play. Generate it with Studio's carve module or upstream's `skills/media-use/audio/scripts/carve.mjs --comp index.html`, and confirm both attributes were written before rendering. Without either, put a `data-automation` volume lane on the bed. Loudness: `npx hyperframes normalize-audio --target <element-id> --lufs -16 --write` (`--target` is the clip id; `--lufs` defaults to -16).
+- **Don't paste English brand names into Hebrew paragraphs without `<bdi>`** (in CSS: `unicode-bidi: isolate; direction: ltr`; `isolate` alone turns "Pro+" into "+Pro"). Without isolation, punctuation can land on the wrong side of the name. Wrap it: `הצטרפו ל־<bdi>HyperFrames</bdi> עכשיו`.
 
 ## Hebrew Bidi Details
 
-A bare digit run needs no wrapper (`2025` beside Hebrew stays left-to-right, it does NOT become `5202`). A digit touching a symbol, range or Latin token does: `<bdi>15%</bdi> הנחה`, `<bdi>₪199</bdi>`, `<bdi>10-20</bdi>`. Never hand-swap `(` and `)`; a `dir="rtl"` container mirrors them. Line-breaking and punctuation details are in references/hebrew-rtl.md.
+A bare number needs no wrapper, and neither do `15%`, `₪199`, `199 ₪`, `10-20` or `03-1234567`. These do break: a leading sign or star (`<bdi>-20%</bdi>`, `<bdi>*1234</bdi>`, `<bdi>+972-50-1234567</bdi>`), a range with an en dash (`<bdi>10–20</bdi>`) and `<bdi>C++</bdi>`. Leave `199 ₪` unwrapped: `<bdi>` moves the shekel sign to the wrong side. Never hand-swap `(` and `)`; a `dir="rtl"` container mirrors them. Line-breaking and punctuation details are in references/hebrew-rtl.md.
 
 ## Troubleshooting
 
 ### `hyperframes` command not found / render fails immediately
-HyperFrames requires Node 22+ and FFmpeg on PATH. Confirm `node --version` is 22 or higher and `ffmpeg -version` resolves. On macOS install FFmpeg with `brew install ffmpeg`; on Debian/Ubuntu use `apt install ffmpeg`. Without FFmpeg the compiler cannot encode the MP4 and aborts before rendering any frames.
+HyperFrames 0.10+ requires Node 22.19+ and FFmpeg on PATH. Confirm `node --version` is 22.19 or higher and `ffmpeg -version` resolves. On macOS install FFmpeg with `brew install ffmpeg`; on Debian/Ubuntu use `apt install ffmpeg`. Without FFmpeg the compiler cannot encode the MP4 and aborts before rendering any frames.
 
 ### Lint reports `font_family_without_font_face`, or Hebrew renders in a fallback font
-Hebrew families are not pre-bundled, so each must be declared. Add a Google Fonts `<link rel="stylesheet">` (or `@import`) naming the family and weights, e.g. `family=Heebo:wght@400;800`, and keep `font-family: 'Heebo', sans-serif;` in the CSS. The lint message says text "will fall back to a generic font", but on a local 0.8.138 render a real Google family was still embedded; the real cost is that the error stops `check` early. A fallback face in the MP4 means a misspelled family or a failed fetch; a licensed non-Google face needs your own `@font-face` pointing at a project file.
+Add a Google Fonts `<link rel="stylesheet">` (or `@import`) naming the family and weights, e.g. `family=Heebo:wght@400;800`, and keep `font-family: 'Heebo', sans-serif;` in the CSS. The lint message says text falls back, but a local 0.10.63 render still embedded a real Google family; the cost is a failing `check`. A fallback face in the MP4 means a misspelled family or a failed fetch; a licensed non-Google face needs your own `@font-face` pointing at a project file.
 
 ### WCAG contrast audit fails (`hyperframes check`)
 `check` samples background pixels behind each text element in five audited frames and fails on ratios under 4.5:1 (normal text) or 3:1 (large text). Fix by adjusting the failing color WITHIN the palette family: brighten it on dark backgrounds, darken it on light backgrounds. Do not invent a new color. Re-run `hyperframes check` until clean. Use `--no-contrast` only while iterating, never as the final state.
 
 ### Composition renders blank or content is invisible
-**If the composition is Hebrew and it previews fine but the MP4 is black, check `<html>` for a `dir` attribute first.** `<html dir="rtl">` or `dir="auto"` can produce a blank render while preview and snapshot look correct; remove it, keep `lang`, and scope `dir="rtl"` to the text-bearing elements instead. `npx hyperframes check` reports this as `html_dir_attribute_breaks_render` at severity error. Otherwise, the most common cause is a `<template>` wrapper on a standalone composition. The main `index.html` must put the `data-composition-id` div directly in `<body>`, not inside `<template>`. Also check that every timeline is registered via `window.__timelines["<composition-id>"] = tl` and that an async build registers its key only after adding its tweens (`gsap_timeline_registered_before_async_build`); an empty timeline registered early renders blank.
+The most common cause is a `<template>` wrapper on a standalone composition. The main `index.html` must put the `data-composition-id` div directly in `<body>`, not inside `<template>`. Also check that every timeline is registered via `window.__timelines["<composition-id>"] = tl` and that an async build registers its key only after adding its tweens (`gsap_timeline_registered_before_async_build`); an empty timeline registered early renders blank. On a CLI older than 0.8.168, a `dir` attribute on `<html>` can also give a black MP4 while the preview looks right; upgrade, or move it to the root div.
+
+### Hebrew words appear in reverse order
+The row holding the word spans has no `dir="rtl"`. Set it on the row or the composition root; `dir` on each span does not change the order of the spans.
 
 ### Hebrew title enters from the wrong side
 GSAP `x:` tweens do not auto-mirror. Flip the sign (`x: 80`, entering from the right); directional transitions are covered in `references/hebrew-rtl.md`.
@@ -327,9 +331,9 @@ GSAP `x:` tweens do not auto-mirror. Flip the sign (`x: 80`, entering from the r
 | Source | URL | What to Check |
 |---|---|---|
 | HyperFrames GitHub | https://github.com/heygen-com/hyperframes | Upstream repo, issues, releases |
-| HyperFrames docs | https://hyperframes.heygen.com/quickstart | CLI, Node 22+, FFmpeg requirement |
+| HyperFrames docs | https://hyperframes.heygen.com/quickstart | Install, first project, current CLI flow |
 | Compiler font logic | https://github.com/heygen-com/hyperframes/blob/main/packages/core/src/fonts/deterministicFonts.ts | Bundled font list, Google Fonts fetch, cache path |
-| Composition contract | https://github.com/heygen-com/hyperframes/blob/main/skills/hyperframes-core/references/data-attributes.md | Current `data-*` attributes, `class="clip"`, required fields |
+| Composition contract | https://github.com/heygen-com/hyperframes/blob/main/docs/concepts/data-attributes.mdx | Current `data-*` attributes, `class="clip"`, required fields |
 | Kokoro TTS voices | https://github.com/heygen-com/hyperframes/blob/main/skills/media-use/audio/references/tts.md | Kokoro voice prefixes across 9 locales (no Hebrew) |
 | Whisper model guide | https://github.com/skills-il/developer-tools/blob/master/hyperframes-best-practices/references/transcript-guide.md | `.en` vs multilingual models, `--language` flag |
 | Google Fonts Hebrew | https://fonts.google.com/?subset=hebrew | Heebo, Rubik, Assistant, Alef, Frank Ruhl Libre, Noto Sans Hebrew |

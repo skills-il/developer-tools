@@ -32,13 +32,16 @@ tl.to("#pip-frame", { left: 40, duration: 0.6 }, 30);
 
 ## Title Card with Fade
 
+Put the card in its own sub-composition (nested markup in a clip fails `check --strict`). If it opens the video, keep the heading visible from frame 0 instead of fading it in.
+
 ```html
 <div
   id="title-card"
+  class="clip"
   data-start="0"
   data-duration="5"
   data-track-index="5"
-  style="display:flex;align-items:center;justify-content:center;background:#111;z-index:60;"
+  style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#111;z-index:60;"
 >
   <h1 style="font-size:64px;color:#fff;opacity:0;">My Video Title</h1>
 </div>
@@ -90,7 +93,7 @@ Use separate elements on the same track, each with its own time range. Slides au
     playsinline
   ></video>
   <img id="el-3" data-start="5" data-duration="4" data-track-index="1" src="..." />
-  <audio id="el-4" data-start="0" data-duration="30" data-track-index="2" src="..." />
+  <audio id="el-4" data-start="0" data-duration="30" data-track-index="2" src="..."></audio>
 
   <!-- Sub-compositions loaded from files -->
   <div
@@ -98,6 +101,7 @@ Use separate elements on the same track, each with its own time range. Slides au
     data-composition-id="intro-anim"
     data-composition-src="compositions/intro-anim.html"
     data-start="0"
+    data-duration="5"
     data-track-index="3"
   ></div>
 
@@ -105,7 +109,9 @@ Use separate elements on the same track, each with its own time range. Slides au
     id="el-6"
     data-composition-id="captions"
     data-composition-src="compositions/caption-overlay.html"
+    data-track-kind="captions"
     data-start="0"
+    data-duration="60"
     data-track-index="4"
   ></div>
 

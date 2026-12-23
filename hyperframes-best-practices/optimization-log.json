@@ -1,6 +1,26 @@
 {
   "cycles": [
     {
+      "version": "1.4.0",
+      "date": "2026-12-23",
+      "upstream_validated_against": "heygen-com/hyperframes @ 018e93a9156955fb7d081748b811a2be6ee30016, release v0.10.63 (2026-12-22)",
+      "lessons": [
+        "Two HARD rules from 1.3.0 were obsolete within 11 weeks (html dir blanks render; lint error stops check). State version floors (from X on) for behaviour rules so the next cycle can test and retire them.",
+        "The strongest Hebrew defect was found by rendering, not by reading: a script-injected word row without dir on the row reverses and passes check --strict. Keep a words-injected case in the test compositions.",
+        "Upstream deleted the vendored scripts and restructured its skills. scripts/ has no upstream successor: run scripts/test/contrast-report.regression.mjs on the new release instead of diffing.",
+        "Evidence that documents deleted upstream files is pinned to commit d94708e; all other upstream evidence points at main so drift shows up.",
+        "Google moved the Gemini speech docs to aistudio.google.com/docs; the ai.google.dev URL redirects.",
+        "Deferred (MINOR): HeyGen Starfish and --engine heygen quality for Hebrew untested; catalog/css-push code still landscape pixel literals (prose note only); SKILL_HE section parity (EN=34 vs HE=30).",
+        "Paste every code sample exactly as printed into a test composition and run check --strict. Independent review found six samples that failed or did nothing, most of them older than this cycle. Test with Hebrew text too: the strike sample passed with English and failed with Hebrew.",
+        "check --strict never fails on outside_safe_zone or craft findings. Never use its exit code as proof of a clean Reel.",
+        "Bidi examples must be rendered, not reasoned about: 15%, ₪199 and 10-20 were listed as breaking for several cycles and never did.",
+        "Do not cite line numbers in upstream files; they went stale within one cycle. Cite path plus rule name.",
+        "Dated: OpenAI tts-1 family shuts down 2027-01-06, whisper-1 on 2027-02-26. Remove the remaining mentions after those dates.",
+        "Untested: real Gemini Hebrew audio (request checked against upstream docs only), Hebrew transcription quality, ElevenLabs v3/v4 Hebrew output.",
+        "Deferred (MINOR): snapshot --review, line_unread and dead_stretch findings, preview links; which side the action rail sits on in Hebrew-interface apps is unverified."
+      ]
+    },
+    {
       "version": "1.3.2",
       "date": "2026-10-07",
       "upstream_validated_against": "heygen-com/hyperframes @ d94708e5312df021e1fdcac421f00ed3015f11bd, release v0.8.138 (2026-10-06)",

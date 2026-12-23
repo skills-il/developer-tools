@@ -41,10 +41,10 @@ This file is upstream text written for Latin scripts. Four of its rules do not t
 
 - **The ALL CAPS emphasis lane does not exist in Hebrew.** Hebrew letters are caseless (Unicode general category Lo), so `.toUpperCase()` is a no-op. Carry emphasis with weight, scale, color or the marker patterns in `css-patterns.md` instead.
 - **Do not measure Hebrew with `fontFamily: "Outfit"`.** The overflow example below passes Outfit to `fitTextFontSize`, which has no Hebrew glyphs, so the measurement is taken in Latin metrics for text that will render in a different face and the returned size does not fit. Pass the Hebrew family you actually set (Heebo, Rubik, Assistant), and read `.fontSize` off the returned `{ fontSize, fits }` object.
-- **"Just declare `font-family`" fails lint for Hebrew.** No Hebrew family is pre-bundled, so the caption composition file itself must declare it: `@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;800&display=swap");` at the top of the `<style>` inside its `<template>`. Otherwise lint raises `font_family_without_font_face`, which stops `check` before its contrast and layout passes. See `references/hebrew-rtl.md`.
+- **"Just declare `font-family`" fails lint for Hebrew.** Heebo, Rubik and Assistant are not bundled, so declare the family with a Google Fonts `<link>` in `index.html` (an `@import` inside the caption `<template>` on a CLI older than 0.8.222). Otherwise lint raises `font_family_without_font_face` and `check` fails. See `references/hebrew-rtl.md`.
 - **`--model small` is wrong for Hebrew.** The Non-Negotiable Language Rule above prescribes it for every language; Hebrew needs `--model medium --language he` at minimum, because per-word effects key off word boundaries `small` mis-places. See SKILL.md and `references/hebrew-rtl.md`.
 
-Also wrap each caption word span in `dir="rtl"` and mirror the sweep so the highlight advances right to left across the group. See `references/hebrew-rtl.md`.
+Put `dir="rtl"` on the row that holds the word spans, not only on the spans: without it the words render in reverse order, and `check` does not notice when a script injects them. Snapshot a full group and read it. Also mirror the sweep so the highlight advances right to left across the group. See `references/hebrew-rtl.md`.
 
 ## Per-Word Styling
 
@@ -78,7 +78,7 @@ Break on sentence boundaries, 150ms+ pauses, or max word count.
 ## Positioning
 
 - **Landscape (1920x1080):** Bottom 80-120px, centered
-- **Portrait (1080x1920):** Lower middle ~600-700px from bottom, centered
+- **Portrait (1080x1920):** Bottom edge at least 672px from the bottom (y 1248), the lowest point TikTok, Reels and Shorts all leave clear. Below y 840 stay left of x 780, so center the group in the clear area (x 120 to 780), not in the frame
 - Never cover the subject's face
 - `position: absolute`, never relative
 - One caption group visible at a time
@@ -96,7 +96,7 @@ var result = window.__hyperframes.fitTextFontSize(group.text.toUpperCase(), {
 el.style.fontSize = result.fontSize + "px";
 ```
 
-Options: `maxWidth` (1600 landscape, 900 portrait), `baseFontSize` (78), `minFontSize` (42), `fontWeight`, `fontFamily`, `step` (2).
+Options: `maxWidth` (1600 landscape; 660 for 9:16 social clips, the clear width at caption height), `baseFontSize` (78), `minFontSize` (42), `fontWeight`, `fontFamily`, `step` (2).
 
 CSS safety nets: `max-width` on container, `overflow: visible` (**not** `hidden`, hidden clips scaled emphasis words and glow effects), `position: absolute`, explicit `height`. When per-word styling uses `scale > 1.0`, compute `maxWidth = safeWidth / maxScale` to leave headroom.
 
@@ -140,4 +140,4 @@ tl.seek(0);
 - Sync to transcript timestamps.
 - One group visible at a time.
 - Every group must have a hard `tl.set` kill at `group.end`.
-- The compiler embeds supported fonts automatically, just declare `font-family` in CSS.
+- The 18 bundled fonts need only `font-family` in CSS. Any other family, Hebrew ones included, needs a Google Fonts `<link>` too.

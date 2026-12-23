@@ -9,7 +9,7 @@ You know these rules but you violate them. Stop.
 - **Don't enter everything from the same direction.** You default to `y: 30, opacity: 0` on every element. Vary: from left, from right, from scale, opacity-only, letter-spacing.
 - **Don't use the same stagger on every scene.** Each scene needs its own rhythm.
 - **Don't use ambient zoom on every scene.** Pick different ambient motion per scene: slow pan, subtle rotation, scale push, color shift, or nothing. Stillness after motion is powerful.
-- **Don't start at t=0.** Offset the first animation 0.1-0.3s. Zero-delay feels like a jump cut.
+- **Don't start at t=0.** Offset the first animation 0.1-0.3s. Zero-delay feels like a jump cut. On the video's first scene, keep the hook visible from frame 0 and offset the rest.
 
 ## What You Don't Do Without Being Told
 

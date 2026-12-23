@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.0 - 2026-12-23
+
+Validated against upstream heygen-com/hyperframes v0.10.63 (2026-12-22; source read at `018e93a9`, 39 commits after the tag), 4,251 commits after v0.8.138. Behaviour was measured on 1080x1920 Hebrew test compositions with the 0.10.63 CLI.
+
+### Added
+
+- **Reversed Hebrew word rows.** A caption or title row whose words are separate `inline-block` or flex items renders in reverse order unless the row (or an ancestor) has `dir="rtl"`; `dir` on the spans alone does not help. Lint warns only when the words are in the HTML. Script-injected rows pass `check --strict`, so the checklist now asks for a snapshot read by eye. The previous advice mentioned only the spans.
+- 9:16 safe-area numbers for TikTok, Reels and Shorts, and the `outside_safe_zone` check. Hebrew anchors right and meets the action rail first.
+- Frame 0 is the social thumbnail: the opening hook is already on screen (`first_frame_empty`).
+- Sub-compositions: matching host, scene and timeline ids, and `fromTo` instead of `from`.
+- Registry `caption-*` components reverse Hebrew too; how to localize one, and the `init` scaffold.
+- A Hebrew Gemini voiceover request that can be run, layout opt-out attributes, nikud line height, and the rule against a CSS `transform` on an element GSAP transforms.
+- `transcribe --to srt|vtt` sidecars and the paid `--engine heygen`.
+
+### Fixed
+
+- The Hebrew highlight sweep animated a variable no CSS used, so nothing appeared. It now uses the marker bar and grows from the right.
+- `check --strict` does not fail on safe-zone or craft findings; the skill said it did.
+- Bidi examples: `15%`, `₪199` and `10-20` never needed a wrapper, and `199 ₪` breaks with one. The cases that do break are `-20%`, `*1234`, `+972`, an en-dash range and `C++`.
+- `unicode-bidi: isolate` was offered as equal to `<bdi>`. On its own it inherits RTL, so "Pro+" renders as "+Pro"; it now always comes with `direction: ltr`.
+- Broken samples: the self-closed `<audio/>` and unpositioned title card in patterns.md, the sketchout strike, and `data-duration="auto"` in tts.md.
+- Voiceover: the engine's ElevenLabs path uses a model without Hebrew, and no cloud service works without an account.
+- OpenAI models that shut down in January and February 2027 (`tts-1`, `whisper-1`) are no longer recommended.
+- Circle, highlight, scribble and strike samples follow the skill's own rules and pass `check --strict`.
+- Hebrew serif pairing is possible; the skill said it was not.
+- Open Sans is the one bundled family with Hebrew. Portrait caption `maxWidth` is 660, not 900.
+- Transitions are the default, not an absolute rule; hard cuts are allowed for up to about a third of the seams.
+- `dir="rtl"` on `<html>` no longer renders a black MP4. Upstream removed `html_dir_attribute_breaks_render` in 0.8.168 and added a render test. The hard rule is now a note for older CLIs.
+- A lint error no longer stops `check` from running its other passes; only `root_missing_composition_id` does.
+- A font `<link>` in `index.html` covers sub-compositions from 0.8.222 on, so the per-file `@import` is needed only on older CLIs.
+- Node minimum is 22.19. `check --snapshots` writes to `.hyperframes/artifacts/snapshots/`. A `../` path is an error only when it leaves the project. `carve.mjs` moved to `skills/media-use/audio/scripts/`. GSAP pin is 3.15.0, as in the upstream scaffold.
+- Dead upstream links replaced after upstream restructured its skills. The bundled scripts were removed upstream; this copy passed its regression test on 0.10.63.
+
 ## 1.3.2 - 2026-10-07
 
 ### Changed
