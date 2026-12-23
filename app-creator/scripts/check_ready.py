@@ -40,18 +40,16 @@ IMAGE_SPECS = {
 
 # ---------- pure helpers (unit tested) ----------
 
-def ruleset_protects_tags(rulesets: list[dict], require_update: bool = False) -> bool:
+def ruleset_protects_tags(rulesets: list[dict]) -> bool:
     """Same test the Skills IL backend applies: an active tag ruleset that covers v* tags and
-    blocks both deletion and non-fast-forward updates. With require_update, it must also carry
-    the update rule, which stops a tag being moved forward."""
+    blocks deletion, non-fast-forward updates and, with the update rule, moving a tag forward."""
     for r in rulesets:
         ref = (r.get("conditions") or {}).get("ref_name") or {}
         include = ref.get("include") or []
         exclude = ref.get("exclude") or []
         covers = any(p in TAG_PATTERNS for p in include) and not any(p in TAG_PATTERNS for p in exclude)
         types = {x.get("type") for x in (r.get("rules") or [])}
-        if r.get("target") == "tag" and r.get("enforcement") == "active" and covers and {"deletion", "non_fast_forward"} <= types \
-                and (not require_update or "update" in types):
+        if r.get("target") == "tag" and r.get("enforcement") == "active" and covers and {"deletion", "non_fast_forward", "update"} <= types:
             return True
     return False
 
@@ -368,13 +366,10 @@ def check_github(rep, app: Path):
                 "" if lic == "MIT" else "Keep the template's MIT LICENSE file unchanged.")
         listing = gh_json(f"repos/{o}/{r}/rulesets?targets=tag&includes_parents=true")
         full = [gh_json(f"repos/{o}/{r}/rulesets/{x['id']}") for x in listing]
-        if ruleset_protects_tags(full, require_update=True):
+        if ruleset_protects_tags(full):
             rep.add("PASS", "tag ruleset", "an active tag ruleset blocks deleting, force-pushing and moving v* tags")
-        elif ruleset_protects_tags(full):
-            rep.add("WARN", "tag ruleset", "meets the site's test (deletion and force pushes blocked), but a tag can still be moved forward",
-                    "Add the update rule (Restrict updates); see references/tag-ruleset.md.")
         else:
-            rep.add("FAIL", "tag ruleset", "no active tag ruleset covering v* with both deletion and non_fast_forward",
+            rep.add("FAIL", "tag ruleset", "no active tag ruleset covering v* with all of deletion, non_fast_forward and update",
                     "Create it with the command in references/tag-ruleset.md.")
     except RuntimeError as e:
         rep.add("ERROR", "GitHub", str(e), "Run gh auth login, then retry.")

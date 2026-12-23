@@ -6,15 +6,14 @@ submission only when the repository has a ruleset that:
 - targets **tags** (`target: tag`),
 - is **active** (`enforcement: active`),
 - covers version tags: `refs/tags/v*` (or all tags: `refs/tags/*` or `~ALL`); leave `exclude` empty,
-- has **both** rules: `deletion` (Restrict deletions) and `non_fast_forward` (Block force pushes).
+- has **all three** rules: `deletion` (Restrict deletions), `non_fast_forward` (Block force pushes)
+  and `update` (Restrict updates).
 
-Those two are what the site checks, but they do not make a tag fully immutable: moving a tag
-forward to a later commit is a fast-forward, which `non_fast_forward` does not block. Add a third
-rule, `update` (Restrict updates), which lets only bypass users update a matching tag. It does not
-stop you creating new tags (that is the separate `creation` rule), and the site's check still
-passes with it. Without it, a moved tag still pauses the listing, but only after it has moved.
+All three are needed: moving a tag forward to a later commit is a fast-forward, which
+`non_fast_forward` does not block. `update` lets only bypass users update a matching tag. It does not
+stop you creating new tags (that is the separate `creation` rule).
 
-Anything less fails: one of the two required rules, `disabled` enforcement, a `release-*` pattern, or a
+Anything less fails: one or two of the three rules, `disabled` enforcement, a `release-*` pattern, or a
 branch ruleset. Several rulesets on the same tags are combined, and the strictest applies, so an
 existing broader ruleset is fine as long as one of them meets the test.
 

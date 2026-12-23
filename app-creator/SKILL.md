@@ -1,6 +1,6 @@
 ---
 name: app-creator
-description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
+description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
 license: MIT
 allowed-tools: Bash Read Write Edit
 compatibility: "Shell agents only. The workflow clones repos, runs node and npm, calls the GitHub API with gh and deploys with Vercel, so chat-only hosts (Claude.ai, ChatGPT, Manus, Grok, Claude Desktop without a shell) and Gemini Spark cannot run it. scripts/check_ready.py needs Python 3; scripts/capture_listing_images.mjs uses the App's own Playwright."
@@ -70,9 +70,22 @@ Then rewrite `SPEC.md` (purpose, users, behaviour, data, demo mode, out of scope
 `PROMPTS.md` (the prompts that build and change this App, shown on the listing) for this App.
 Add App-specific notes at the end of `AGENTS.md` and keep the rest.
 
-### Step 3: Build to the rules
+### Step 3: Agree on the design, then build to the rules
 
-Replace the example bill splitter with the App. The MUST rules from `AGENTS.md`, with the parts
+The template's look is a placeholder, and an App that keeps it looks unfinished even when every check
+passes. Follow `references/design.md` before you write the screens:
+
+1. Write the five-line brief: who opens it, the one question they come with, what they do most often,
+   an object from their world to borrow the look from, and the one memorable element.
+2. Choose the colours (light and dark), the fonts (from npm, with Hebrew letters) and the layout for
+   a phone and for a wide screen.
+3. Make a mockup of the main screen outside the repo, with the real Hebrew texts and sample data.
+   Screenshot it at 390 and 1280 pixels wide, fix what looks wrong, show it to the user and wait for
+   a yes. When the user asked for no questions, choose and say what you chose.
+4. Build every page and state in that look (empty, error, over a limit, sign-in, dark mode), then
+   look at screenshots of each.
+
+Now replace the example bill splitter with the App. The MUST rules from `AGENTS.md`, with the parts
 agents usually get wrong:
 
 | Rule | Where agents slip |
@@ -176,8 +189,8 @@ The demo is shown inside agentskills.co.il, so keep the template's `headers()` i
 ### Step 7: Protect the version tags
 
 The site accepts a submission only when the repository has an active tag ruleset covering `v*`
-that blocks deleting tags and force-pushing them; also add Restrict updates, so a tag cannot be
-moved forward either. Create it with the command in
+that has all three rules: Restrict deletions, Block force pushes and Restrict updates (without the
+last one a tag can still be moved forward). Create it with the command in
 `references/tag-ruleset.md` (or the UI steps there), and leave its bypass list empty:
 anyone on it can move the tag.
 
@@ -260,7 +273,6 @@ Live demo: https://<label>.vercel.app
 - Name (English, optional): ...
 - Description (English, optional): ...
 - Category: <one Skills IL category slug>
-- Difficulty: beginner | intermediate | advanced
 - Video (optional, YouTube or Loom link): ...
 
 ## Images (../<name>-listing/)
@@ -329,6 +341,7 @@ then rerun. Nothing in the repo changes, so the tag stays.
 | `scripts/capture_listing_images.mjs` | Captures the mobile (780x1688) and desktop (1440x900) screenshots from the demo and renders the 512x512 logo from an SVG, with the App's own Playwright |
 | `scripts/test_check_ready.py` | Unit tests for the readiness check |
 | `references/manifest-decisions.md` | App or not, `name`, `legal_domain` and `rules`, `data`, `egress`, `demo`, `deploy` |
+| `references/design.md` | The design brief, defaults to avoid, the mockup, the states to build and how to check them by looking |
 | `references/validator-codes.md` | Every validator error and warning code with its fix |
 | `references/tag-ruleset.md` | The ruleset the site requires: `gh api` command and UI steps |
 | `references/submission.md` | The submit form's fields, limits and what happens after submitting |
@@ -340,6 +353,7 @@ then rerun. Nothing in the repo changes, so the tag stays.
 |---|---|---|
 | App template | https://github.com/skills-il/app-template | `AGENTS.md`, the current rules and manifest schema |
 | App checks and validator | https://github.com/skills-il/app-checks | `tools/app-validator.cjs`, `tools/SOURCE.md` |
+| Fontsource | https://fontsource.org/docs/getting-started/install | Package names, and importing only the weights in use |
 | GitHub rulesets REST API | https://docs.github.com/en/rest/repos/rules | Request body for `POST /repos/{owner}/{repo}/rulesets` |
 | GitHub CLI `gh repo create` | https://cli.github.com/manual/gh_repo_create | `--template`, `--public`, `--clone` |
 | Vercel environment variables | https://vercel.com/docs/environment-variables | Per-environment scope, redeploy after a change |
@@ -348,6 +362,9 @@ then rerun. Nothing in the repo changes, so the tag stays.
 
 ## Gotchas
 
+- **Passing every check says nothing about how the App looks.** Agents keep the template's page, put
+  each thing in the same bordered card, and stop when the tests are green. Do the design part of
+  Step 3 first, and open the screenshots yourself before saying it is done.
 - **A string that opens with a substitution and a colon fails egress.** `` `${a}: ${b}` `` anywhere in code (UI text, a
   log line, a test) is read as `scheme:host` and fails `egress_dynamic_host`. Agents write this
   pattern constantly. Use `` `${a} (${b})` `` or put the colon in JSX.
@@ -367,7 +384,7 @@ then rerun. Nothing in the repo changes, so the tag stays.
   redeploy, and a new project's first deploy is always production, so `vercel` before `vercel env
   add` ships a demo that runs as the real App and may call a paid service.
 - **Do not add a "Restrict creations" rule to the tag ruleset.** It blocks the owner's own next
-  tag. The site needs deletion and force-push blocking only.
+  tag. The site needs the other three rules only.
 - **The demo follows `main`.** With the repo connected to Vercel, every push to `main` redeploys
   the demo. After approval, a visible change pushed before the new version is approved makes the
   weekly demo check (which compares against the approved screenshot) swap the demo for the
@@ -390,8 +407,8 @@ then rerun. Nothing in the repo changes, so the tag stays.
 - **Moving a tag pauses the App.** With Restrict updates in the ruleset, pushing a moved `v1.0.0`
   (`git tag -f`) is refused. Without it, moving a tag forward to a later commit is a fast-forward
   that goes through, and after approval it pauses the listing. Always tag a new version.
-- **A ruleset with only one of the two rules is not enough.** Blocking deletion without blocking
-  non-fast-forward (or the reverse), a ruleset left **Disabled** (the status a new ruleset starts
+- **A ruleset with only some of the three rules is not enough.** A missing Restrict updates, which
+  the GitHub screen does not select for you, a ruleset left **Disabled** (the status a new ruleset starts
   with in the UI), or a pattern like `release-*` all fail the site's check.
 - **`general` is not a way around review.** Declaring `general` for an App that computes tax or
   wages raises `general_looks_regulated`, and the reviewer sees it. The legal scan the site runs is

@@ -136,3 +136,8 @@ recorded answers instead.
 `deploy.env`: each environment variable the App needs, `{ name, description, required }`, names
 in `UPPER_SNAKE_CASE`. `deploy.integrations`: up to three of `supabase`, `neon`, `upstash`.
 Never write a value, only the name: values go in Vercel's environment settings.
+
+## 8. `category` (optional)
+
+The Skills IL category the submit form selects for you: the last part of the category's address on
+agentskills.co.il, for example `tax-and-finance`.

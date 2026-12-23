@@ -1,6 +1,6 @@
 ---
 name: app-creator
-description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
+description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
 license: MIT
 allowed-tools: Bash Read Write Edit
 compatibility: "Shell agents only. The workflow clones repos, runs node and npm, calls the GitHub API with gh and deploys with Vercel, so chat-only hosts (Claude.ai, ChatGPT, Manus, Grok, Claude Desktop without a shell) and Gemini Spark cannot run it. scripts/check_ready.py needs Python 3; scripts/capture_listing_images.mjs uses the App's own Playwright."
@@ -42,9 +42,16 @@ git clone https://github.com/skills-il/app-checks ../app-checks
 
 אחר כך כותבים מחדש את `SPEC.md` (מטרה, משתמשים, התנהגות, נתונים, מצב הדגמה, מה לא בתחום) ואת `PROMPTS.md` (הפרומפטים שבונים ומשנים את האפליקציה, שמוצגים בדף שלה). מוסיפים הערות שייחודיות לאפליקציה בסוף `AGENTS.md`, ואת השאר משאירים.
 
-### שלב 3: בונים לפי הכללים
+### שלב 3: מסכמים על העיצוב, ואז בונים לפי הכללים
 
-מחליפים את מחלק החשבונות לדוגמה באפליקציה עצמה. כללי החובה מ-`AGENTS.md`, ואיפה סוכנים בדרך כלל טועים:
+העיצוב של התבנית הוא זמני. אפליקציה שנשארת איתו נראית לא גמורה, גם אם כל הבדיקות עברו. לפני שכותבים את המסכים, עובדים לפי `references/design.md`:
+
+1. כותבים תקציר בחמש שורות: מי פותח את האפליקציה, עם איזו שאלה אחת הוא מגיע, מה הוא עושה הכי הרבה, מאיזה חפץ בעולם שלו לוקחים את המראה, ומה הדבר האחד שיזכרו.
+2. בוחרים צבעים (למצב בהיר ולמצב כהה), גופנים (מ-npm, עם אותיות בעברית) וסידור לטלפון ולמסך רחב.
+3. מכינים סקיצה של המסך הראשי מחוץ לריפו, עם הטקסטים האמיתיים בעברית והנתונים לדוגמה. מצלמים אותה ברוחב 390 ו-1280 פיקסלים, מתקנים מה שלא נראה טוב, מראים למשתמש ומחכים לאישור. אם המשתמש ביקש להתקדם בלי שאלות, בוחרים ואומרים מה בחרנו.
+4. בונים באותו מראה את כל הדפים והמצבים (ריק, שגיאה, מעבר למגבלה, כניסה, מצב כהה), ומסתכלים על צילום של כל אחד.
+
+עכשיו מחליפים את מחלק החשבונות לדוגמה באפליקציה עצמה. כללי החובה מ-`AGENTS.md`, ואיפה סוכנים בדרך כלל טועים:
 
 | כלל | איפה סוכנים טועים |
 |---|---|
@@ -113,7 +120,7 @@ vercel --prod                                  # מ-main, בקומיט שאות�
 
 ### שלב 7: מגינים על תגיות הגרסה
 
-האתר מקבל הגשה רק כשבריפו יש כלל (ruleset) פעיל לתגיות, שמכסה את `v*` וחוסם מחיקה של תגיות ודחיפה בכוח שלהן; מוסיפים גם את Restrict updates, כדי שאי אפשר יהיה להזיז תגית קדימה. יוצרים אותו עם הפקודה ב-`references/tag-ruleset.md` (או לפי השלבים בממשק שמופיעים שם), ומשאירים את רשימת החריגים ריקה: כל מי שברשימה יכול להזיז את התגית.
+האתר מקבל הגשה רק כשבריפו יש כלל (ruleset) פעיל לתגיות, שמכסה את `v*` ויש בו שלושת החוקים: Restrict deletions, ‏Block force pushes ו-Restrict updates (בלי האחרון עדיין אפשר להזיז תגית קדימה). יוצרים אותו עם הפקודה ב-`references/tag-ruleset.md` (או לפי השלבים בממשק שמופיעים שם), ומשאירים את רשימת החריגים ריקה: כל מי שברשימה יכול להזיז את התגית.
 
 מפעילים גם את סריקת הסודות של GitHub בריפו (רק מי שמנהל את הריפו רואה ומשנה אותה). האתר קורא את ההגדרה דרך ה-GitHub App של Skills IL Apps, שמבקש לשם כך בלבד את ההרשאה "Secret scanning alerts: read". כש-GitHub שואל, מאשרים:
 
@@ -172,7 +179,6 @@ Live demo: https://<label>.vercel.app
 - Name (English, optional): ...
 - Description (English, optional): ...
 - Category: <one Skills IL category slug>
-- Difficulty: beginner | intermediate | advanced
 - Video (optional, YouTube or Loom link): ...
 
 ## Images (../<name>-listing/)
@@ -227,6 +233,7 @@ needed>
 | `scripts/capture_listing_images.mjs` | מצלם את המסך לנייד (780x1688) ולמחשב (1440x900) מההדגמה, ומייצר לוגו 512x512 מ-SVG, עם ה-Playwright של האפליקציה עצמה |
 | `scripts/test_check_ready.py` | בדיקות יחידה לבדיקת המוכנות |
 | `references/manifest-decisions.md` | אפליקציה או לא, `name`, `legal_domain` ו-`rules`, `data`, `egress`, `demo`, `deploy` |
+| `references/design.md` | תקציר העיצוב, ממה להימנע, הסקיצה, המצבים שצריך לבנות ואיך בודקים אותם בעין |
 | `references/validator-codes.md` | כל קוד שגיאה ואזהרה של הבודק, ואיך מתקנים |
 | `references/tag-ruleset.md` | הכלל שהאתר דורש: פקודת `gh api` ושלבים בממשק |
 | `references/submission.md` | השדות של טופס ההגשה, המגבלות שלהם ומה קורה אחרי ההגשה |
@@ -238,6 +245,7 @@ needed>
 |---|---|---|
 | תבנית האפליקציה | https://github.com/skills-il/app-template | `AGENTS.md`, הכללים העדכניים וסכמת קובץ התיאור |
 | הבדיקות והבודק | https://github.com/skills-il/app-checks | `tools/app-validator.cjs`, `tools/SOURCE.md` |
+| Fontsource | https://fontsource.org/docs/getting-started/install | שמות החבילות, וייבוא רק של המשקלים שבשימוש |
 | ה-API של rulesets ב-GitHub | https://docs.github.com/en/rest/repos/rules | גוף הבקשה ל-`POST /repos/{owner}/{repo}/rulesets` |
 | ‏`gh repo create` ב-GitHub CLI | https://cli.github.com/manual/gh_repo_create | `--template`, `--public`, `--clone` |
 | משתני סביבה ב-Vercel | https://vercel.com/docs/environment-variables | הגדרה לפי סביבה, העלאה מחדש אחרי שינוי |
@@ -246,19 +254,20 @@ needed>
 
 ## מלכודות נפוצות
 
+- **בדיקות שעברו לא אומרות כלום על המראה.** סוכנים משאירים את הדף של התבנית, שמים כל דבר באותה מסגרת, ועוצרים כשהבדיקות ירוקות. מתחילים מחלק העיצוב בשלב 3, ופותחים את צילומי המסך לפני שאומרים שזה גמור.
 - **תבנית טקסט שנפתחת במשתנה ואחריו נקודתיים נכשלת בבדיקת הכתובות.** `` `${a}: ${b}` `` בכל מקום בקוד (טקסט בממשק, שורת לוג, בדיקה) נקרא כ-`scheme:host` ונכשל ב-`egress_dynamic_host`. סוכנים כותבים את זה כל הזמן. כותבים `` `${a} (${b})` ``, או שמים את הנקודתיים ב-JSX.
 - **כל מחרוזת `https://` נחשבת פנייה החוצה, גם בבדיקות ובקבועים.** רק `href` על `<a>`, `<area>` או `Link` מ-`next/link` פטור. קישור למקור בקומפוננטת פוטר שאינה אחת מאלה נספר.
 - **כלל התארים חל גם על קובצי הסוכן של האפליקציה.** `AGENTS.md`, `PROMPTS.md` ו-`SPEC.md` הם חלק ממה שהסוקר קורא, לצד דף האפליקציה. לא כותבים בהם תואר מוגן, לא משתמשים בכלל במילים `יועץ`/`advisor` ו-`שמאות`/`appraisal` בשם האפליקציה, ועם `legal_domain: general` לא כותבים בהם שפה של מסמכים לרשויות או לבית משפט, או של בדיקת מה מגיע למשתמש: אם האפליקציה צריכה את זה, ה-`legal_domain` שלה לא `general`.
 - **כתובת ההדגמה היא דומיין הפרודקשן של הפרויקט, `<project>.vercel.app`.** סוכנים מעתיקים את הכתובת ש-`vercel` מדפיס להעלאה (עם hash או `-git-main-`) או את `<project>-<scope>.vercel.app` שנוצרת אוטומטית. כולן עוברות את הסכמה, אבל הן מוגנות ב-Vercel Authentication, וההדגמה פשוט לא נטענת באתר.
 - **‏`NEXT_PUBLIC_DEMO_MODE` נכנס לקוד בזמן הבנייה.** הגדרה שלו אחרי ההעלאה לא עושה כלום עד העלאה חוזרת, וההעלאה הראשונה של פרויקט חדש היא תמיד לפרודקשן. לכן `vercel` לפני `vercel env add` מעלה הדגמה שרצה כאפליקציה האמיתית ועלולה לפנות לשירות בתשלום.
-- **לא מוסיפים לכלל התגיות את "Restrict creations".** זה חוסם את התגית הבאה של בעל הריפו עצמו. האתר צריך רק חסימה של מחיקה ושל דחיפה בכוח.
+- **לא מוסיפים לכלל התגיות את "Restrict creations".** זה חוסם את התגית הבאה של בעל הריפו עצמו. האתר צריך רק את שלושת החוקים האחרים.
 - **ההדגמה עוקבת אחרי `main`.** כשהריפו מחובר ל-Vercel, כל דחיפה ל-`main` מעלה מחדש את ההדגמה. אחרי אישור, שינוי חזותי שנדחף לפני שהגרסה החדשה אושרה גורם לבדיקת ההדגמה השבועית (שמשווה לצילום המסך שאושר) להחליף את ההדגמה בצילום. מפתחים בבראנץ', וממזגים ל-`main` כשמתייגים ומגישים.
 - **התוכנית החינמית Hobby של Vercel מיועדת לשימוש אישי ולא מסחרי** לפי התנאים של Vercel, ו-Vercel יכולה להסיר העלאות שלה. אם האפליקציה מסחרית, אומרים למשתמש לבדוק את התנאים והתוכניות של Vercel לפני שמעלים את ההדגמה ל-Hobby.
 - **ההדגמה צריכה להיראות אותו דבר כל שבוע.** נתונים לדוגמה שנבנים מהתאריך של היום, ערכים אקראיים או אנימציה שעוד רצה אחרי שתי שניות גורמים להשוואה השבועית לסטות, והאתר מחליף את ההדגמה בצילום המסך. המסך הראשון של ההדגמה צריך להיות קבוע.
 - **כלל שפג תוקפו שובר את הדף.** `getRule()` זורק שגיאה כשאין ב-`rules.json` רשומה שבתוקף באותו יום. כששיעור משתנה מוסיפים את הנתון החדש כרשומה נוספת עם אותו `key` ועם `effective_from` משלה, ומשאירים את הישנה, עם `effective_until` שהוא היום שלפני: `getRule()` בוחר את זו שבתוקף בתאריך. רשומה בלי `effective_until` פתוחה בלי סוף, אז ישנה שנשארת פתוחה חופפת לחדשה. התקופות של אותו `key` לא יכולות לחפוף, כששני הקצוות נספרים (הבודק דוחה חפיפה עם `rules_file_invalid`). מגישים את הגרסה החדשה לפני שה-`effective_until` הישן עובר.
 - **‏`frame-ancestors` עובד רק ככותרת HTTP.** העברה של ה-CSP לתגית `<meta>` מבטלת אותו בשקט; משאירים את `headers()` של התבנית.
 - **הזזה של תגית משהה את האפליקציה.** כש-Restrict updates בכלל, דחיפה של `v1.0.0` שהוזזה (`git tag -f`) נחסמת. בלעדיו, הזזה של תגית קדימה לקומיט מאוחר יותר היא fast-forward שעוברת, ואחרי אישור היא משהה את הדף. תמיד מתייגים גרסה חדשה.
-- **כלל עם רק אחד משני החוקים לא מספיק.** חסימה של מחיקה בלי חסימה של non-fast-forward (או הפוך), כלל שנשאר **Disabled** (המצב שבו כלל חדש מתחיל בממשק), או תבנית כמו `release-*`, כולם נכשלים בבדיקה של האתר.
+- **כלל עם רק חלק משלושת החוקים לא מספיק.** כלל בלי Restrict updates, שהמסך של GitHub לא מסמן מראש, כלל שנשאר **Disabled** (המצב שבו כלל חדש מתחיל בממשק), או תבנית כמו `release-*`, כולם נכשלים בבדיקה של האתר.
 - **‏`general` הוא לא דרך לעקוף את הבדיקה.** הגדרה של `general` לאפליקציה שמחשבת מס או שכר מעלה את האזהרה `general_looks_regulated`, והסוקר רואה אותה. הבדיקה המשפטית שהאתר מריץ רחבה יותר מהבודק: היא מסמנת מילים על הכנה של מסמכים ושליחה שלהם לרשויות, מספרי טפסים ושמות של מקצועות (רואה חשבון, פסיכולוג, תזונאי ועוד), ובאנגלית היא מוצאת את שם המקצוע גם בתוך מילה, כך ש-architecture נספר כ-architect. סימון כזה לא חוסם אישור, אבל הסוקר רואה בדיקה משפטית שנכשלה: כותבים מחדש מה שאפשר ומסבירים את השאר.
 
 ## פתרון תקלות

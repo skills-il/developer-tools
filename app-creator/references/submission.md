@@ -17,8 +17,7 @@ The user submits; the agent prepares `SUBMISSION.md` and the images. Walk the us
 | Name (Hebrew) | 1 to 80 characters | Required |
 | Description (Hebrew) | up to 2000 | Required. What the App does and for whom, plain Hebrew |
 | Name and description (English) | same limits | Optional |
-| Category | one slug | one of the Skills IL categories the form lists |
-| Difficulty | `beginner`, `intermediate`, `advanced` | Your own judgement of the App's level |
+| Category | one slug | one of the Skills IL categories the form lists. Selected for you when `APP.md` has a `category` |
 | Live demo | `https://<label>.vercel.app` | Same as `demo.url` |
 | Video | optional | `https://www.youtube.com/watch?v=<id>`, `https://youtu.be/<id>` or `https://www.loom.com/share/<id>` only |
 | Reviewer notes | up to 2000 | Explain each outside service and how to try the demo |

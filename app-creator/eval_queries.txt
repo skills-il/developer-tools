@@ -4,6 +4,7 @@
 [train] the submit page on agentskills.co.il says my app failed the validator with egress_dynamic_host, fix it
 [train] my Live demo on vercel shows a login page instead of the app, the Skills IL listing needs it public
 [train] תעזור לי להעלות את האפליקציה שבניתי לחנות האפליקציות של Skills IL
+[train] my app for agentskills.co.il/apps passes the validator but looks bad, redesign it and resubmit
 [test] the apps submit form says it needs a tag ruleset on my repo, set it up and tag a release
 [test] צריך צילומי מסך ולוגו בגדלים הנכונים לדף האפליקציה שלי ב-agentskills.co.il
 

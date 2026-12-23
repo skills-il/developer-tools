@@ -31,7 +31,7 @@ VERCEL = "https://vercel.com/{}"
 
 GOOD = {"target": "tag", "enforcement": "active",
         "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
-        "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}]}
+        "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "update"}]}
 
 
 class Ruleset(unittest.TestCase):
@@ -43,8 +43,9 @@ class Ruleset(unittest.TestCase):
             r = dict(GOOD, conditions={"ref_name": {"include": [p]}})
             self.assertTrue(cr.ruleset_protects_tags([r]), p)
 
-    def test_needs_both_rules(self):
-        for rules in ([{"type": "deletion"}], [{"type": "non_fast_forward"}], []):
+    def test_needs_all_three_rules(self):
+        for missing in ("deletion", "non_fast_forward", "update"):
+            rules = [r for r in GOOD["rules"] if r["type"] != missing]
             self.assertFalse(cr.ruleset_protects_tags([dict(GOOD, rules=rules)]))
 
     def test_evaluate_or_disabled_is_not_protection(self):
@@ -208,17 +209,6 @@ class SafeExtractFallback(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
                 with self.assertRaises(ValueError):
                     cr.safe_extract(self._tar(d, bad), pathlib.Path(out), use_filter=False)
-
-
-class UpdateRule(unittest.TestCase):
-    def test_update_rule_detected(self):
-        base = {"target": "tag", "enforcement": "active",
-                "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}}}
-        two = dict(base, rules=[{"type": "deletion"}, {"type": "non_fast_forward"}])
-        three = dict(base, rules=two["rules"] + [{"type": "update"}])
-        self.assertTrue(cr.ruleset_protects_tags([two]))
-        self.assertFalse(cr.ruleset_protects_tags([two], require_update=True))
-        self.assertTrue(cr.ruleset_protects_tags([three], require_update=True))
 
 
 class ValidatorVerdict(unittest.TestCase):

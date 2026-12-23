@@ -673,8 +673,8 @@
       "claim": "vercel link --yes --project links non-interactively to a named project",
       "claim_type": "cli-command",
       "source_url": "https://vercel.com/docs/cli/link",
-      "source_fetched_at": "2026-12-20",
-      "raw_snippet": "The --project option specifies a project name or ID. In non-interactive usage, --project allows you to set a project that does not match the name of the current working directory.",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "option specifies a project name or ID. In non-interactive usage, --project allows you to set a project that does not match the name of the current working directory.",
       "confidence": "high"
     },
     {
@@ -738,8 +738,8 @@
       "claim": "Logo 512x512 2 MB, mobile 780x1688 5 MB each, desktop 1440x900 5 MB each",
       "claim_type": "threshold",
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
-      "source_fetched_at": "2026-12-20T20:00:00Z",
-      "raw_snippet": "| Logo | 512x512 | 2 MB | 1 |\n| Mobile screenshot | 780x1688 | 5 MB each | up to 5 |\n| Desktop screenshot | 1440x900 | 5 MB each | up to 5 |",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "| Desktop screenshot | 1440x900 | 5 MB each | up to 5 |",
       "confidence": "high"
     },
     {
@@ -753,11 +753,11 @@
     },
     {
       "id": "submitting-ruleset-test",
-      "claim": "The site accepts an active tag ruleset including refs/tags/v*, refs/tags/* or ~ALL with deletion and non_fast_forward rules",
+      "claim": "The site accepts an active tag ruleset including refs/tags/v*, refs/tags/* or ~ALL with all three rules: deletion, non_fast_forward and update",
       "claim_type": "feature",
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
-      "source_fetched_at": "2026-12-20T20:00:00Z",
-      "raw_snippet": "- its include list contains `refs/tags/v*`, `refs/tags/*` or `~ALL`;\n- it has both rules `deletion` and `non_fast_forward`.",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "- it has all three rules `deletion`, `non_fast_forward` and `update` (Restrict updates);\n- its bypass list is empty.",
       "confidence": "high"
     },
     {
@@ -765,8 +765,8 @@
       "claim": "Anyone on the ruleset bypass list can move the tag",
       "claim_type": "feature",
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
-      "source_fetched_at": "2026-12-20T20:00:00Z",
-      "raw_snippet": "Leave the bypass list empty, since\nanyone on it can move the tag.",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "anyone on that list can move the\ntag, and a moved tag pauses an approved App.",
       "confidence": "high"
     },
     {
@@ -947,6 +947,24 @@
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
       "source_fetched_at": "2026-12-20T22:40:00Z",
       "raw_snippet": "a rule in `rules.json` ended more than 60 days ago and no newer version was approved",
+      "confidence": "high"
+    },
+    {
+      "id": "fontsource-npm-font",
+      "claim": "Fontsource installs each font as an npm package (@fontsource/<font> for static, @fontsource-variable/<font> for variable) and the app imports only the weights it uses.",
+      "claim_type": "feature",
+      "source_url": "https://fontsource.org/docs/getting-started/install",
+      "source_fetched_at": "2026-12-23T11:00:00Z",
+      "raw_snippet": "Import only the weights and styles the project uses. Each import adds one fixed face.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-category",
+      "claim": "The form selects the category when APP.md has a category field",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "Selected for you when `APP.md` has a `category`",
       "confidence": "high"
     }
   ]
