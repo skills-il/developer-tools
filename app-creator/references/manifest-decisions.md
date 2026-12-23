@@ -149,4 +149,6 @@ agentskills.co.il, for example `tax-and-finance`.
 
 The App's name (up to 80 characters) and description (10 to 2000) in English. The submit form fills
 them in, so write them here once. The validator warns when either is missing (`english_missing`).
-In a regulated domain, open the English description with the same short legal clause as the Hebrew.
+In a regulated domain both descriptions must open with the domain's exact legal sentence; the submit
+form shows it and will not send without it. For `tax`: `אינו ייעוץ מס ואינו דוח שהוגש.` and
+`Not tax advice and not a filed return.`
