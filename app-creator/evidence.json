@@ -1,0 +1,1016 @@
+{
+  "skill_slug": "app-creator",
+  "schemaVersion": "1.0",
+  "generated_at": "2026-12-20",
+  "claims": [
+    {
+      "id": "gh-repo-create-template-flag",
+      "claim": "gh repo create accepts --template <repository> to base the new repository on a template repository.",
+      "claim_type": "cli-command",
+      "source_url": "https://cli.github.com/manual/gh_repo_create",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "--template <repository> Make the new repository based on a template repository",
+      "confidence": "high",
+      "note": "Short form is -p. Combine as: gh repo create <name> --template skills-il/app-template --public --clone"
+    },
+    {
+      "id": "gh-repo-create-public-clone",
+      "claim": "To create a remote repository non-interactively, pass the name plus one of --public/--private/--internal; --clone clones it locally.",
+      "claim_type": "cli-command",
+      "source_url": "https://cli.github.com/manual/gh_repo_create",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "To create a remote repository non-interactively, supply the repository name and one of --public, --private, or --internal. Pass --clone to clone the new repository locally.",
+      "confidence": "high"
+    },
+    {
+      "id": "gh-repo-create-example",
+      "claim": "The manual shows gh repo create my-project --public --clone as an example.",
+      "claim_type": "cli-command",
+      "source_url": "https://cli.github.com/manual/gh_repo_create",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "# Create a new remote repository and clone it locally $ gh repo create my-project --public --clone",
+      "confidence": "high"
+    },
+    {
+      "id": "template-repo-create",
+      "claim": "Anyone with access to a template repository can create a new repository from it with the same structure and files; the new repo starts with a single commit.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Anyone with access to the template repository can create a new repository based on the template with the same directory structure, branches, and files.",
+      "confidence": "high"
+    },
+    {
+      "id": "template-repo-single-commit",
+      "claim": "A repository created from a template starts with a single commit (unlike a fork).",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "A new fork includes the entire commit history of the parent repository, while a repository created from a template starts with a single commit.",
+      "confidence": "high"
+    },
+    {
+      "id": "template-repo-use-this-template",
+      "claim": "In the GitHub UI, the button is \"Use this template\" then \"Create a new repository\".",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Above the file list, click Use this template . Select Create a new repository .",
+      "confidence": "high"
+    },
+    {
+      "id": "template-repo-name-rules",
+      "claim": "Repository names are max 100 chars and only ASCII letters, digits, \".\", \"-\" and \"_\".",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The repository name must not exceed 100 characters, and can only contain ASCII letters, digits, and the characters ., -, and _.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rest-create",
+      "claim": "Repository rulesets are created with POST /repos/{owner}/{repo}/rulesets.",
+      "claim_type": "api-endpoint",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Request example post /repos /{owner} /{repo} /rulesets",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rest-name-required",
+      "claim": "Body field name is required.",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "name string Required The name of the ruleset.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rest-target",
+      "claim": "Body field target accepts branch, tag or push (default branch).",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "target string The target of the ruleset Default : branch Can be one of : branch , tag , push",
+      "confidence": "high",
+      "note": "Default is branch, so target must be set to \"tag\" explicitly."
+    },
+    {
+      "id": "rulesets-rest-enforcement",
+      "claim": "Body field enforcement is required and accepts disabled, active, evaluate (evaluate is Enterprise only).",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "enforcement string Required The enforcement level of the ruleset. evaluate allows admins to test rules before enforcing them. Admins can view insights on the Rule Insights page ( evaluate is only available with GitHub Enterprise).",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rest-ref-name-include",
+      "claim": "conditions.ref_name.include is an array of ref names or patterns; one must match.",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "include array of strings Array of ref names or patterns to include. One of these patterns must match for the condition to pass.",
+      "confidence": "high",
+      "note": "The docs example uses full ref names (\"refs/heads/main\"), so for tags use \"refs/tags/v*\"."
+    },
+    {
+      "id": "rulesets-rest-example-full-refs",
+      "claim": "The REST example writes ref patterns as full refs, e.g. refs/heads/main.",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "\"ref_name\": { \"include\": [ \"refs/heads/main\", \"refs/heads/master\" ]",
+      "confidence": "medium",
+      "note": "Example is for branches; the tag equivalent refs/tags/v* is inferred from the same full-ref convention, not shown literally."
+    },
+    {
+      "id": "rulesets-rule-deletion",
+      "claim": "Rule type deletion: only users with bypass permission can delete matching refs.",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "deletion object Only allow users with bypass permissions to delete matching refs. Properties of deletion Name, Type, Description type string Required Value : deletion",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rule-non-fast-forward",
+      "claim": "Rule type non_fast_forward: prevents force pushing to matching refs.",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "non_fast_forward object Prevent users with push access from force pushing to refs. Properties of non_fast_forward Name, Type, Description type string Required Value : non_fast_forward",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-restrict-deletions",
+      "claim": "UI rule \"Restrict deletions\": only bypass users can delete matching branches or tags; selected by default.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "If selected, only users with bypass permissions can delete branches or tags whose name matches the pattern you specify. This rule is selected by default.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-block-force-pushes",
+      "claim": "UI rule \"Block force pushes\" applies to branches or tags and is enabled by default.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "You can prevent users from force pushing to the targeted branches or tags. This rule is enabled by default.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-tag-protections-section",
+      "claim": "In the ruleset UI, rules are picked in the \"Branch protections\" or \"Tag protections\" section.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "In the \"Branch protections\" or \"Tag protections\" section, select the rules you want to include in the ruleset.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-target-tags",
+      "claim": "Rulesets can target branches or tags, including who can delete or rename a tag.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "You can create rulesets to control how people can interact with selected branches and tags in a repository. You can control things like who can push commits to a certain branch, or who can delete or rename a tag.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-fnmatch",
+      "claim": "Ruleset patterns use fnmatch syntax; * does not match \"/\".",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Because GitHub uses the File::FNM_PATHNAME flag for the File.fnmatch syntax, the * wildcard does not match directory separators (/).",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-availability-free-public",
+      "claim": "Rulesets are available in public repositories on GitHub Free (personal and organization).",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Rulesets are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, and GitHub Enterprise Cloud.",
+      "confidence": "high",
+      "note": "This availability banner is on the rendered HTML page only (the article-body API omits it). A private repo on GitHub Free cannot use rulesets, another reason the App repo must be public."
+    },
+    {
+      "id": "rulesets-limit-75",
+      "claim": "Up to 75 rulesets per repository.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "You can have up to 75 rulesets per repository, and 75 organization-wide rulesets.",
+      "confidence": "medium"
+    },
+    {
+      "id": "rulesets-layering",
+      "claim": "Multiple rulesets on the same ref aggregate; the most restrictive version applies.",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "A ruleset does not have a priority. Instead, if multiple rulesets target the same branch or tag in a repository, the rules in each of these rulesets are aggregated. If the same rule is defined in different ways across the aggregated rulesets, the most restrictive version of the rule applies.",
+      "confidence": "high"
+    },
+    {
+      "id": "tag-protection-sunset-2024-08-30",
+      "claim": "Legacy tag protection rules were sunset on GitHub.com: on August 30, 2024 all were migrated to tag rulesets and the API endpoints deprecated.",
+      "claim_type": "date",
+      "source_url": "https://github.blog/changelog/2024-05-29-sunset-notice-tag-protections",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "August 30, 2024: All tag protection rules will be migrated to a new tag ruleset. All REST and GraphQL API endpoints will be deprecated",
+      "confidence": "high",
+      "note": "The old docs URL .../managing-repository-settings/configuring-tag-protection-rules now redirects to \"Creating rulesets for a repository\" (checked 2026-12-20). GHES timeline differs (removed in 3.17)."
+    },
+    {
+      "id": "tag-protection-no-new-rules-2024-05-30",
+      "claim": "From May 30, 2024 repos without tag protection rules could no longer add new ones in the UI.",
+      "claim_type": "date",
+      "source_url": "https://github.blog/changelog/2024-05-29-sunset-notice-tag-protections",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Repositories without tag protection rules will no longer be able to add new protection rules via the GitHub.com UI",
+      "confidence": "high"
+    },
+    {
+      "id": "tag-protection-sunset-reason",
+      "claim": "GitHub sunset tag protections in favour of repository rulesets.",
+      "claim_type": "feature",
+      "source_url": "https://github.blog/changelog/2024-05-29-sunset-notice-tag-protections",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "As we such, we will sunset tag protections in favor of our ongoing investment in the repository rulesets platform.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-env-per-environment",
+      "claim": "Vercel env vars can have a different value per environment.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Environment variables are key-value pairs you configure outside your source code. You can set a different value for each environment.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-env-production-scope",
+      "claim": "A Production-scoped variable applies to the next Production deployment (push to production branch or vercel --prod).",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "When selected, the Environment Variable will be applied to your next Production Deployment. To create a Production Deployment, push a commit to the Production Branch (usually main) or run vercel --prod.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-env-preview-scope",
+      "claim": "A Preview-scoped variable applies to deployments from non-production branches or plain vercel.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The Environment Variable is applied to your next Preview Deployment. Preview Deployments are created when you push to a branch that is not the Production Branch or run vercel.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-env-redeploy",
+      "claim": "After changing a variable you must redeploy; existing deployments keep their old values.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "After changing a variable, redeploy your project in the affected environment. Existing deployments keep their original values, even when a function reads the variable at runtime.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-env-next-public-undefined",
+      "claim": "Vercel troubleshooting: NEXT_PUBLIC_ undefined in browser, dynamic lookups not inlined, check scope and redeploy.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "A NEXT_PUBLIC_ variable is undefined in the browser Next.js doesn't inline dynamic lookups such as process.env[name]. Reference the public variable by its full name, check that it's set for the environment you build, and redeploy.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-cli-env-add",
+      "claim": "vercel env add [name] --environment [environment] adds a variable for one environment; the --environment option needs Vercel CLI 64.6.0 or later.",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/env",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The --environment and --git-branch options of vercel env add, list, remove, and update need Vercel CLI 64.6.0 or later.",
+      "confidence": "high",
+      "note": "Current docs show `vercel env add NAME --environment production` (value via stdin, e.g. `echo 1 | vercel env add NEXT_PUBLIC_DEMO_MODE --environment production`). The assumed positional form `vercel env add NAME production` is not what the current page documents."
+    },
+    {
+      "id": "vercel-cli-env-add-stdin",
+      "claim": "The value can be piped: echo [value] | vercel env add [name] --environment [environment].",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/env",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "echo [value] | vercel env add [name] --environment [environment]",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-cli-prod",
+      "claim": "vercel --prod creates a production deployment.",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/deploy",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The --prod option can be used to create a deployment for a production domain specified in the Vercel project dashboard.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-first-deploy-is-production",
+      "claim": "The first deployment of a new project is always production, even without --prod.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployments/environments",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The first deployment of a new project is always a production deployment.",
+      "confidence": "high",
+      "note": "Consequence: if NEXT_PUBLIC_DEMO_MODE is added only after the first deploy, the live production build lacks it until a new production deploy."
+    },
+    {
+      "id": "vercel-cli-deploy",
+      "claim": "vercel deploy deploys a project; vercel alone is the same command.",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/deploy",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "You can omit 'deploy' in vercel deploy, as vercel is the only command that operates without a subcommand.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-temporary-deploy-expires",
+      "claim": "vercel deploy --temporary deploys without an account but unclaimed deployments expire.",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/deploy",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The CLI builds your project, deploys it to production, and prints a live URL and a claim URL. Open the claim URL to create an account or log in and keep the project. Unclaimed deployments expire.",
+      "confidence": "high",
+      "note": "Edge case: an agent without Vercel credentials may take this path; the demo URL dies unless claimed."
+    },
+    {
+      "id": "vercel-git-production-branch",
+      "claim": "By default pushing to the production branch triggers a production deployment.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployments/environments",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "By default, pushing or merging changes into your production branch (commonly main) triggers a production deployment.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-app-domain-first-come",
+      "claim": "Projects get a .vercel.app domain based on the project name; these are first-come first-served and cannot be reserved.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/domains/working-with-domains",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "When you create a deployment on Vercel, we automatically assign it a domain based on your project name and ending in .vercel.app. Your site will be available to anyone that you share the domain with. Deployment URLs with the domain .vercel.app are allocated on a first-come, first-served basis and cannot be reserved.",
+      "confidence": "high",
+      "note": "The exact fallback label when the name is taken (a random-word suffix) is NOT documented on an official Vercel page; see unverified. Read the real production domain from the project Domains page or `vercel project inspect` after the first deploy."
+    },
+    {
+      "id": "vercel-alias-in-use-error",
+      "claim": "When a .vercel.app alias is held elsewhere, Vercel reports \"The chosen alias <xyz>.vercel.app is already in use.\"",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/kb/guide/how-to-resolve-alias-errors-on-vercel",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The chosen alias <xyz>.vercel.app is already in use.",
+      "confidence": "medium"
+    },
+    {
+      "id": "vercel-generated-prod-url-noindex",
+      "claim": "The generated production URL <project-name>-<scope-slug>.vercel.app gets x-robots-tag noindex; Vercel says to share the default project domain (my-app.vercel.app) instead.",
+      "claim_type": "url",
+      "source_url": "https://vercel.com/docs/deployments/generated-urls",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "To share your production site, use a publicly accessible production domain, such as the default project domain (my-app.vercel.app)",
+      "confidence": "high",
+      "note": "Trap: <project>-<scope>.vercel.app is also one label and passes the APP.md regex, but is restricted under Standard Protection. demo.url must be the project domain."
+    },
+    {
+      "id": "vercel-generated-url-shapes",
+      "claim": "Unique deployment URLs look like <project-name>-<unique-hash>-<scope-slug>.vercel.app; production also gets <project-name>-<scope-slug>.vercel.app.",
+      "claim_type": "url",
+      "source_url": "https://vercel.com/docs/deployments/generated-urls",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The standard output is the unique URL of the deployment. It has the structure <project-name>-<unique-hash>-<scope-slug>.vercel.app. When you deploy to production, Vercel also generates a URL with the following structure:",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-label-63-truncation",
+      "claim": "Vercel truncates generated labels over 63 characters.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployments/generated-urls",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "If the label before .vercel.app (or your Custom Domain Suffix) exceeds this limit, Vercel truncates it.",
+      "confidence": "medium"
+    },
+    {
+      "id": "vercel-domain-like-name-shortened",
+      "claim": "Project names resembling a web domain may be shortened (www-company-com becomes company).",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployments/generated-urls",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "If your <project-name> resembles a regular web domain, it may be shortened to avoid that resemblance. For example, www-company-com would be changed to just company.",
+      "confidence": "medium"
+    },
+    {
+      "id": "vercel-new-project-default-protection",
+      "claim": "New Vercel projects start with Standard Protection plus Vercel Authentication unless the team sets another default.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "New projects start with Standard Protection and Vercel Authentication, unless your team or organization sets a different default.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-standard-protection-scope",
+      "claim": "Standard Protection protects all domains except production domains.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployment-protection",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Standard Protection is the recommended option for most projects. It protects all domains except production domains.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-standard-protection-generated-prod-url",
+      "claim": "Under Standard Protection the production generated deployment URL becomes restricted.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployment-protection",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "When you enable Standard Protection, the production generated deployment URL becomes restricted.",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-all-deployments-protection",
+      "claim": "\"All Deployments\" protection also protects the production domain and generated URLs.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployment-protection",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "With this configuration, all URLs are protected, including your production domain example.com and generated URLs like my-project-1234.vercel.app.",
+      "confidence": "high",
+      "note": "If a team default or the user picked All Deployments, the Live demo cannot load publicly or in the iframe."
+    },
+    {
+      "id": "vercel-password-protection-not-hobby",
+      "claim": "Password Protection is not available on Hobby.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/deployment-protection",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Available on Pro for $20 per month per protected project and included on Enterprise at the team level. Not available on Hobby",
+      "confidence": "medium"
+    },
+    {
+      "id": "vercel-hobby-non-commercial",
+      "claim": "Vercel Terms: the Hobby plan may only be used for personal or non-commercial use.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/legal/terms",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "You shall only use the Services under a Hobby plan for your personal or non-commercial use.",
+      "confidence": "high",
+      "note": "Fetched from vercel.com/legal/terms (also served as /legal/terms.md). The docs Hobby page and fair-use page no longer state this sentence in their text."
+    },
+    {
+      "id": "vercel-hobby-can-remove-deployments",
+      "claim": "Vercel may disable or remove Hobby deployments with or without notice.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/legal/terms",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "We reserve the right to disable or remove any Project or website deployment on the Hobby plan with or without notice",
+      "confidence": "medium"
+    },
+    {
+      "id": "vercel-hobby-pause",
+      "claim": "Vercel can pause a Hobby team that exceeds included usage; it does not resume on its own.",
+      "claim_type": "feature",
+      "source_url": "https://vercel.com/docs/limits/fair-use-guidelines",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Vercel can pause a Hobby team that exceeds its included usage limits.",
+      "confidence": "medium"
+    },
+    {
+      "id": "next-public-inlined-build-time",
+      "claim": "NEXT_PUBLIC_ variables are inlined into the client bundle at build time.",
+      "claim_type": "feature",
+      "source_url": "https://nextjs.org/docs/app/guides/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "In order to make the value of an environment variable accessible in the browser, Next.js can \"inline\" a value, at build time, into the js bundle that is delivered to the client, replacing all references to process.env.[variable] with a hard-coded value.",
+      "confidence": "high"
+    },
+    {
+      "id": "next-public-frozen",
+      "claim": "After build, NEXT_PUBLIC_ values are frozen; changing them requires a rebuild.",
+      "claim_type": "feature",
+      "source_url": "https://nextjs.org/docs/app/guides/environment-variables",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "After being built, your app will no longer respond to changes to these environment variables.",
+      "confidence": "high"
+    },
+    {
+      "id": "playwright-screenshot",
+      "claim": "page.screenshot({ path }) captures a screenshot to a file.",
+      "claim_type": "api-field",
+      "source_url": "https://playwright.dev/docs/screenshots",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Here is a quick way to capture a screenshot and save it into a file: await page.screenshot({ path: 'screenshot.png' });",
+      "confidence": "high",
+      "note": "Snippet read from the page source microsoft/playwright docs/src/screenshots.md (raw.githubusercontent.com), which is what playwright.dev/docs/screenshots renders."
+    },
+    {
+      "id": "playwright-fullpage",
+      "claim": "fullPage: true captures the whole scrollable page.",
+      "claim_type": "api-field",
+      "source_url": "https://playwright.dev/docs/screenshots",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Full page screenshot is a screenshot of a full scrollable page, as if you had a very tall screen and the page could fit it entirely.",
+      "confidence": "high",
+      "note": "Read from docs/src/screenshots.md source. For a 390x844 frame do NOT pass fullPage."
+    },
+    {
+      "id": "playwright-viewport-dpr",
+      "claim": "browser.newContext accepts viewport {width,height} and deviceScaleFactor (e.g. 2) to emulate high-DPI.",
+      "claim_type": "api-field",
+      "source_url": "https://playwright.dev/docs/emulation",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "// Emulate high-DPI const context = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2, });",
+      "confidence": "high",
+      "note": "Read from docs/src/emulation.md source. 390x844 at 2x: newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }) gives a 780x1688 PNG."
+    },
+    {
+      "id": "git-annotated-tag",
+      "claim": "git tag -a v1.4 -m \"...\" creates an annotated tag.",
+      "claim_type": "cli-command",
+      "source_url": "https://git-scm.com/book/en/v2/Git-Basics-Tagging",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Creating an annotated tag in Git is simple. The easiest way is to specify -a when you run the tag command:",
+      "confidence": "high"
+    },
+    {
+      "id": "git-push-tag",
+      "claim": "git push does not push tags by default; push one with git push origin <tagname>.",
+      "claim_type": "cli-command",
+      "source_url": "https://git-scm.com/book/en/v2/Git-Basics-Tagging",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "By default, the git push command doesn’t transfer tags to remote servers. You will have to explicitly push tags to a shared server after you have created them.",
+      "confidence": "high"
+    },
+    {
+      "id": "git-tag-a-option",
+      "claim": "git tag -a makes an unsigned annotated tag object.",
+      "claim_type": "cli-command",
+      "source_url": "https://git-scm.com/docs/git-tag",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "Make an unsigned, annotated tag object",
+      "confidence": "high"
+    },
+    {
+      "id": "git-no-retag-after-push",
+      "claim": "Once a tag is pushed, do not move it; use a different name.",
+      "claim_type": "feature",
+      "source_url": "https://git-scm.com/docs/git-tag",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The sane thing. Just admit you screwed up, and use a different name.",
+      "confidence": "high"
+    },
+    {
+      "id": "csp-frame-ancestors",
+      "claim": "CSP frame-ancestors specifies which parents may embed the page in an iframe.",
+      "claim_type": "feature",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "The HTTP Content-Security-Policy (CSP) frame-ancestors directive specifies valid parents that may embed a page using <frame>, <iframe>, <object>, or <embed>.",
+      "confidence": "high"
+    },
+    {
+      "id": "csp-frame-ancestors-no-meta",
+      "claim": "frame-ancestors is not supported in a <meta> element (must be an HTTP header).",
+      "claim_type": "feature",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "This directive is not supported in the <meta> element.",
+      "confidence": "high"
+    },
+    {
+      "id": "csp-frame-ancestors-no-default-src-fallback",
+      "claim": "frame-ancestors does not fall back to default-src.",
+      "claim_type": "feature",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "A policy that declares default-src 'none' still allows the resource to be embedded by anyone.",
+      "confidence": "high"
+    },
+    {
+      "id": "npm-lockfile-commit",
+      "claim": "package-lock.json is intended to be committed.",
+      "claim_type": "feature",
+      "source_url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "This file is intended to be committed into source repositories",
+      "confidence": "high"
+    },
+    {
+      "id": "npm-ci-needs-lockfile",
+      "claim": "npm ci requires an existing lockfile and errors if it disagrees with package.json.",
+      "claim_type": "cli-command",
+      "source_url": "https://docs.npmjs.com/cli/v11/commands/npm-ci",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "If dependencies in the package lock do not match those in package.json, npm ci will exit with an error, instead of updating the package lock.",
+      "confidence": "high"
+    },
+    {
+      "id": "app-template-is-template",
+      "claim": "skills-il/app-template is marked as a template repository and is public.",
+      "claim_type": "feature",
+      "source_url": "https://api.github.com/repos/skills-il/app-template",
+      "source_fetched_at": "2026-12-20T18:07:36Z",
+      "raw_snippet": "\"is_template\": true",
+      "confidence": "high",
+      "note": "Checked via `gh api repos/skills-il/app-template` (is_template true, visibility public, default_branch main)."
+    },
+    {
+      "id": "rulesets-ui-default-disabled",
+      "claim": "A new ruleset's enforcement status defaults to Disabled in the UI and must be changed to Active",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "Optionally, to change the default enforcement status, click Disabled and select an enforcement status.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-restrict-creations",
+      "claim": "Restrict creations lets only users with bypass permissions create matching tags",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "Restrict creations If selected, only users with bypass permissions can create branches or tags whose name matches the pattern you specify.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-who-can-create",
+      "claim": "Admins, or a custom role with edit repository rules, can create rulesets",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "People with admin access to a repository, or a custom role with the \"edit repository rules\" permission, can create, edit, and delete rulesets for a repository.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-restrict-updates",
+      "claim": "Restrict updates lets only bypass users push to matching tags",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "Restrict updates If selected, only users with bypass permissions can push to branches or tags whose name matches the pattern you specify.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-rest-update-rule",
+      "claim": "The REST update rule restricts updating matching refs and requires update_allows_fetch_and_merge",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/rules",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "update object Only allow users with bypass permission to update matching refs. Properties of update Name, Type, Description type string Required Value : update parameters object Properties of parameters Name, Type, Description update_allows_fetch_and_merge boolean Required",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-link-yes-project",
+      "claim": "vercel link --yes --project links non-interactively to a named project",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/link",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "option specifies a project name or ID. In non-interactive usage, --project allows you to set a project that does not match the name of the current working directory.",
+      "confidence": "high"
+    },
+    {
+      "id": "playwright-with-deps",
+      "claim": "npx playwright install --with-deps chromium installs the browser and its OS dependencies",
+      "claim_type": "cli-command",
+      "source_url": "https://playwright.dev/docs/browsers",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "combine install-deps with install so that the browsers and OS dependencies are installed with a single command. npx playwright install --with-deps chromium",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-build-ignore-scripts",
+      "claim": "The submission build installs with npm ci --ignore-scripts",
+      "claim_type": "cli-command",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/scripts/build-job.mjs",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "installed = run('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], 10);",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-demo-diff-15",
+      "claim": "A demo that differs from its approval screenshot by more than 15% is marked diff",
+      "claim_type": "percentage",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/scripts/lib.mjs",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "a demo that loads but differs from its approval screenshot by more than this is `diff`. */ export const MAX_DIFF_RATIO = 0.15;",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-demo-health-1440",
+      "claim": "The weekly demo check loads the demo at 1440x900 and compares it with the desktop approval screenshot",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/scripts/demo-health.mjs",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "load // the demo once in a fresh browser context at 1440x900, compare it with the approval screenshot,",
+      "confidence": "high"
+    },
+    {
+      "id": "app-template-getrule-throws",
+      "claim": "getRule throws when no rule is in force on the date",
+      "claim_type": "feature",
+      "source_url": "https://github.com/skills-il/app-template/blob/main/lib/rules.ts",
+      "source_fetched_at": "2026-12-20",
+      "raw_snippet": "if (!match) throw new Error(`No rule \"${key}\" in force on ${on}`);",
+      "confidence": "high",
+      "verified_via": "browser",
+      "verified_at": "2026-12-20"
+    },
+    {
+      "id": "submitting-image-sizes",
+      "claim": "Listing images are shown at logo 512x512, mobile 780x1688 and desktop 1440x900; logo max 2 MB, screenshots 5 MB each, up to 5 of each; PNG, JPEG or WebP; logo cropped from the centre and screenshots from the top",
+      "claim_type": "threshold",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "PNG, JPEG or WebP. Every image is re-encoded to WebP at the size above: the logo is cropped from\nthe centre and screenshots from the top",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-image-table",
+      "claim": "Logo 512x512 2 MB, mobile 780x1688 5 MB each, desktop 1440x900 5 MB each",
+      "claim_type": "threshold",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-22T10:35:00Z",
+      "raw_snippet": "| Logo | 512x512 | 2 MB | 1 |\n| Mobile screenshot | 780x1688 | 5 MB each | at least 1, up to 5 |\n| Desktop screenshot | 1440x900 | 5 MB each | up to 5 |",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-tag-pattern",
+      "claim": "Tag names are v followed by 1 to 63 letters, digits, '.', '_' or '-'",
+      "claim_type": "threshold",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "Tag names: `v` followed by 1 to 63 letters, digits, `.`, `_` or `-` (for example `v1.0.0`).",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-ruleset-test",
+      "claim": "The site accepts an active tag ruleset including refs/tags/v*, refs/tags/* or ~ALL with all three rules: deletion, non_fast_forward and update",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "- it has all three rules `deletion`, `non_fast_forward` and `update` (Restrict updates);\n- its bypass list is empty.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-bypass",
+      "claim": "Anyone on the ruleset bypass list can move the tag",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "anyone on that list can move the\ntag, and a moved tag pauses an approved App.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-fields",
+      "claim": "Hebrew name 1 to 80 characters, description up to 2000, reviewer notes up to 2000",
+      "claim_type": "threshold",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "| Name (Hebrew) | Required, 1 to 80 characters |\n| Description (Hebrew) | Required, up to 2000 characters |",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-video",
+      "claim": "Video accepts youtube.com/watch, youtu.be or loom.com/share links",
+      "claim_type": "url",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "| Video | Optional: `https://www.youtube.com/watch?v=<id>`, `https://youtu.be/<id>` or `https://www.loom.com/share/<id>` |",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-refusals",
+      "claim": "Form refusals: 'This tag was already submitted. Push a new tag.' and 'The tag now points at a different commit. Push a new tag and submit that.'",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "\"The tag now points at a\n  different commit. Push a new tag and submit that.\"",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-admin-app-age",
+      "claim": "Only a repository admin can submit; the Skills IL GitHub App must be installed; the submitter confirms 18 or older",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "Your GitHub account must be an admin of the repository. The site checks this and refuses\n  anyone else.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-pause",
+      "claim": "The App pauses when its tag moves or is deleted, the ruleset is turned off, the repo is made private or deleted, or the GitHub App is removed; you can pause it from My Apps; only Skills IL or a new approval lifts a pause",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "A pause is never lifted automatically: Skills IL lifts it, or approving a new version does.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-name-permanent",
+      "claim": "APP.md name cannot change once a version has been approved; never a protected professional title",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T20:00:00Z",
+      "raw_snippet": "It cannot change once a version of the App has\nbeen approved.",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-gitleaks-allow-ignored",
+      "claim": "The site's secret scan ignores gitleaks:allow comments and removes an App's own .gitleaksignore",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/.github/workflows/check.yml",
+      "source_fetched_at": "2026-12-20T21:00:00Z",
+      "raw_snippet": "# and inline gitleaks:allow comments are ignored.",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-audit-critical-fails",
+      "claim": "npm audit: any critical finding fails, any high warns; any gitleaks finding fails",
+      "claim_type": "threshold",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/scripts/lib.mjs",
+      "source_fetched_at": "2026-12-20T21:00:00Z",
+      "raw_snippet": "any critical fails, any high warns.",
+      "confidence": "high"
+    },
+    {
+      "id": "app-checks-gitleaks-any-finding",
+      "claim": "Any gitleaks finding fails the secrets check",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-checks/main/scripts/lib.mjs",
+      "source_fetched_at": "2026-12-20T21:00:00Z",
+      "raw_snippet": "gitleaks JSON report (an array of findings) to a check result. Any finding fails.",
+      "confidence": "high"
+    },
+    {
+      "id": "github-security-and-analysis-admin",
+      "claim": "Only repo admins see the security_and_analysis block; secret scanning is enabled through PATCH /repos/{owner}/{repo}",
+      "claim_type": "api-field",
+      "source_url": "https://docs.github.com/en/rest/repos/repos",
+      "source_fetched_at": "2026-12-20T21:00:00Z",
+      "raw_snippet": "In order to see the security_and_analysis block for a repository you must have admin permissions for the repository",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-path",
+      "claim": "GitHub UI: under 'Code, planning, and automation' click Rulesets, then Rulesets; then New ruleset > New tag ruleset",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "click Rulesets, then click Rulesets.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-new-tag",
+      "claim": "The New ruleset menu offers New tag ruleset",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "New tag ruleset",
+      "confidence": "high"
+    },
+    {
+      "id": "vercel-link-yes",
+      "claim": "vercel link --yes skips the setup questions for a new Vercel Project",
+      "claim_type": "cli-command",
+      "source_url": "https://vercel.com/docs/cli/link",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "option can be used to skip questions you are asked when setting up a new Vercel Project",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-name",
+      "claim": "UI field 'Ruleset name'",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "type a name for the ruleset.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-add-target",
+      "claim": "UI: in 'Target tags' select Add a target",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "section, select Add a target, then select how you want to include or exclude branches or tags.",
+      "confidence": "high"
+    },
+    {
+      "id": "rulesets-ui-bypass-list",
+      "claim": "UI section 'Bypass list'",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+      "source_fetched_at": "2026-12-20T22:00:00Z",
+      "raw_snippet": "To grant bypass permissions for the ruleset, in the \"Bypass list\" section",
+      "confidence": "high"
+    },
+    {
+      "id": "gh-secret-scanning-alerts-permission",
+      "claim": "Listing a repository's secret scanning alerts needs the 'Secret scanning alerts' repository permission (read)",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps",
+      "source_fetched_at": "2026-12-20T22:30:00Z",
+      "raw_snippet": "Repository permissions for \"Secret scanning alerts\"",
+      "confidence": "high"
+    },
+    {
+      "id": "gh-secret-scanning-disabled-404",
+      "claim": "The alerts list answers 404 when secret scanning is disabled for the repository",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/rest/secret-scanning/secret-scanning",
+      "source_fetched_at": "2026-12-20T22:30:00Z",
+      "raw_snippet": "Secret scanning is disabled for the repository, or the repository was not found.",
+      "confidence": "high"
+    },
+    {
+      "id": "gh-app-permission-update-accept",
+      "claim": "When a GitHub App asks for new permissions, the owner of an installation must accept them before they apply",
+      "claim_type": "feature",
+      "source_url": "https://docs.github.com/en/apps/using-github-apps/approving-updated-permissions-for-a-github-app",
+      "source_fetched_at": "2026-12-20T22:30:00Z",
+      "raw_snippet": "You can choose whether to accept the additional permissions. If you do not approve the additional permissions, the GitHub App will still retain its current permissions.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-pause-rules-stale",
+      "claim": "An approved App is paused when a rule in rules.json ended more than 60 days ago and no newer version was approved",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-20T22:40:00Z",
+      "raw_snippet": "a rule in `rules.json` ended more than 60 days ago and no newer version was approved",
+      "confidence": "high"
+    },
+    {
+      "id": "fontsource-npm-font",
+      "claim": "Fontsource installs each font as an npm package (@fontsource/<font> for static, @fontsource-variable/<font> for variable) and the app imports only the weights it uses.",
+      "claim_type": "feature",
+      "source_url": "https://fontsource.org/docs/getting-started/install",
+      "source_fetched_at": "2026-12-23T11:00:00Z",
+      "raw_snippet": "Import only the weights and styles the project uses. Each import adds one fixed face.",
+      "confidence": "high"
+    },
+    {
+      "id": "submitting-category",
+      "claim": "The form selects the category when APP.md has a category field",
+      "claim_type": "feature",
+      "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
+      "source_fetched_at": "2026-12-23T11:30:00Z",
+      "raw_snippet": "Selected for you when `APP.md` has a `category`",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-free-pause",
+      "claim": "Supabase pauses free projects with little use over about a week",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/platform/free-project-pausing.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "Supabase pauses Free Plan projects that show low activity over a 7-day period to save server resources. This guide explains how pausing works, how to restore a paused project, and how to avoid pausing altogether.",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-vercel-settings",
+      "claim": "Connecting Supabase on Vercel fills in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY and POSTGRES_URL_NON_POOLING",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/integrations/vercel-marketplace.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "POSTGRES_URL_NON_POOLING\nPOSTGRES_USER\nPOSTGRES_HOST\nPOSTGRES_POOLER_HOST\nPOSTGRES_PASSWORD\nPOSTGRES_DATABASE\nSUPABASE_SECRET_KEY\nSUPABASE_PUBLISHABLE_KEY\nSUPABASE_URL\nSUPABASE_PROJECT_REF\nSUPABASE_JWT_SECRET\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\nNEXT_PUBLIC_SUPABASE_URL",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-builtin-email",
+      "claim": "A new Supabase project sends auth emails only to pre-authorized addresses",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/auth/auth-smtp.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "For example, if your project's organization has these member accounts `person-a@example.com`, `person-b@example.com` and `person-c@example.com` then Supabase Auth will only send messages to these addresses. All other addresses will fail with the error message *Email address not authorized.*",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-default-grants",
+      "claim": "Existing projects grant access to new public tables by default",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/api/securing-your-api.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "On existing projects, new objects in `public` receive the following default privileges:",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-max-rows",
+      "claim": "The Supabase API returns at most 1,000 (1000) rows by default",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/local-development/cli/config.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "| `api.max_rows` | 1000    | false    |",
+      "confidence": "high"
+    }
+  ]
+}
