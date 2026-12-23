@@ -41,6 +41,7 @@ The JSON is `{ ok, errors[], warnings[], manifest }`, each finding
 |---|---|---|
 | `general_looks_regulated` | `legal_domain: general`, but the code, `SPEC.md`, `PROMPTS.md` or `AGENTS.md` uses regulated-domain words (the message lists them) | If the App really computes or advises in that domain, change `legal_domain`, add `rules.json` and `<LegalNotice>`. If the word is incidental, reword it. Do not just delete words to hide what the App does |
 | `undeclared_rules` | A shekel amount, percentage or year sits next to a term like מס, ביטוח לאומי, פיצויים, נקודות זיכוי | Move the figure into `rules.json` with its source and read it with `getRule()` |
+| `english_missing` | `name_en` or `description_en` is not in `APP.md` | Add both. Without them the submit form has no English to fill in |
 | `template_outdated` | `template: skills-il/app-template@N` with N below the current major | Compare with the current template and update |
 
 ## Read the line number

@@ -144,3 +144,9 @@ type them.
 
 The Skills IL category the submit form selects for you: the last part of the category's address on
 agentskills.co.il, for example `tax-and-finance`.
+
+## 9. `name_en` and `description_en` (optional)
+
+The App's name (up to 80 characters) and description (10 to 2000) in English. The submit form fills
+them in, so write them here once. The validator warns when either is missing (`english_missing`).
+In a regulated domain, open the English description with the same short legal clause as the Hebrew.
