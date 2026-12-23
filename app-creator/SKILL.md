@@ -66,6 +66,11 @@ Fill in `APP.md` using `references/manifest-decisions.md`: whether the idea is a
 `legal_domain` and `rules`, `data`, `egress`, `demo.mode`. Leave `demo.url` pointing at a
 placeholder `https://<name>.vercel.app` until Step 6.
 
+Decide where the App keeps its data now, with `references/storage.md`: memory, the browser, or a
+database (Supabase unless there is a reason not to). People run the App on their own accounts, so
+with a database you ship the tables, the script that creates them on deploy, sign-in, the access
+policies, and a setup guide for someone who does not write code.
+
 Then rewrite `SPEC.md` (purpose, users, behaviour, data, demo mode, out of scope) and
 `PROMPTS.md` (the prompts that build and change this App, shown on the listing) for this App.
 Add App-specific notes at the end of `AGENTS.md` and keep the rest.
@@ -96,6 +101,7 @@ agents usually get wrong:
 | `<LegalNotice>` (regulated domains) | Rendering it under the result, or restyling it smaller. It goes above the result at the size the component sets |
 | `rules.json` + `getRule()` | A rate written inline "just for now", or an entry left blank without fetching its source. Every figure that changes by law or year is read from `rules.json`, fetched from its official page now (shape in `references/manifest-decisions.md`) |
 | `<DataLabel>` | Props that drift from `data` in `APP.md` after a feature adds a field |
+| Data in a database | Treating a signed-in account as proof. Supabase lets anyone sign up, so every policy also checks a `members` table that only the server fills |
 | Accessibility | Inputs without a `<label>`, icon buttons without a name, targets under 44px, the `app/accessibility/page.tsx` placeholders left unfilled |
 | No secrets | An API key in code or in `.env` committed. Declare names in `deploy.env`; values go in Vercel |
 | One lockfile | Deleting `package-lock.json`, mixing npm and pnpm, or adding a package without committing the updated lockfile (the checks install with `npm ci`, which fails when they disagree) |
@@ -342,6 +348,7 @@ then rerun. Nothing in the repo changes, so the tag stays.
 | `scripts/test_check_ready.py` | Unit tests for the readiness check |
 | `references/manifest-decisions.md` | App or not, `name`, `legal_domain` and `rules`, `data`, `egress`, `demo`, `deploy` |
 | `references/design.md` | The design brief, defaults to avoid, the mockup, the states to build and how to check them by looking |
+| `references/storage.md` | Memory, browser or database: how to choose, and what an App with a database ships |
 | `references/validator-codes.md` | Every validator error and warning code with its fix |
 | `references/tag-ruleset.md` | The ruleset the site requires: `gh api` command and UI steps |
 | `references/submission.md` | The submit form's fields, limits and what happens after submitting |

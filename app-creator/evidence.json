@@ -738,8 +738,8 @@
       "claim": "Logo 512x512 2 MB, mobile 780x1688 5 MB each, desktop 1440x900 5 MB each",
       "claim_type": "threshold",
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
-      "source_fetched_at": "2026-12-23T11:30:00Z",
-      "raw_snippet": "| Desktop screenshot | 1440x900 | 5 MB each | up to 5 |",
+      "source_fetched_at": "2026-12-22T10:35:00Z",
+      "raw_snippet": "| Logo | 512x512 | 2 MB | 1 |\n| Mobile screenshot | 780x1688 | 5 MB each | at least 1, up to 5 |\n| Desktop screenshot | 1440x900 | 5 MB each | up to 5 |",
       "confidence": "high"
     },
     {
@@ -965,6 +965,51 @@
       "source_url": "https://raw.githubusercontent.com/skills-il/app-template/main/docs/submitting.md",
       "source_fetched_at": "2026-12-23T11:30:00Z",
       "raw_snippet": "Selected for you when `APP.md` has a `category`",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-free-pause",
+      "claim": "Supabase pauses free projects with little use over about a week",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/platform/free-project-pausing.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "Supabase pauses Free Plan projects that show low activity over a 7-day period to save server resources. This guide explains how pausing works, how to restore a paused project, and how to avoid pausing altogether.",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-vercel-settings",
+      "claim": "Connecting Supabase on Vercel fills in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY and POSTGRES_URL_NON_POOLING",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/integrations/vercel-marketplace.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "POSTGRES_URL_NON_POOLING\nPOSTGRES_USER\nPOSTGRES_HOST\nPOSTGRES_POOLER_HOST\nPOSTGRES_PASSWORD\nPOSTGRES_DATABASE\nSUPABASE_SECRET_KEY\nSUPABASE_PUBLISHABLE_KEY\nSUPABASE_URL\nSUPABASE_PROJECT_REF\nSUPABASE_JWT_SECRET\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\nNEXT_PUBLIC_SUPABASE_URL",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-builtin-email",
+      "claim": "A new Supabase project sends auth emails only to pre-authorized addresses",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/auth/auth-smtp.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "For example, if your project's organization has these member accounts `person-a@example.com`, `person-b@example.com` and `person-c@example.com` then Supabase Auth will only send messages to these addresses. All other addresses will fail with the error message *Email address not authorized.*",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-default-grants",
+      "claim": "Existing projects grant access to new public tables by default",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/api/securing-your-api.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "On existing projects, new objects in `public` receive the following default privileges:",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase-max-rows",
+      "claim": "The Supabase API returns at most 1,000 (1000) rows by default",
+      "claim_type": "feature",
+      "source_url": "https://supabase.com/docs/guides/local-development/cli/config.md",
+      "source_fetched_at": "2026-12-22T10:30:00Z",
+      "raw_snippet": "| `api.max_rows` | 1000    | false    |",
       "confidence": "high"
     }
   ]
