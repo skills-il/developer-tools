@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "skill": "jfrog-devops",
-  "generated_at": "2026-09-01T22:19:45+00:00",
+  "generated_at": "2026-12-23T17:42:04+00:00",
   "claims": [
     {
       "claim_id": "jfrog-acquired-qwak-in-june-2024-for-approximately-230m-to-a",
@@ -17,10 +17,22 @@
     },
     {
       "claim_id": "jfrog-ml-launched-march-2025-as-the-first-product-from-the-q",
-      "claim": "JFrog ML launched March 2025 as the first product from the Qwak acquisition",
+      "claim": "JFrog ML launched in March 2025",
       "source_url": "https://jfrog.com/press-room/jfrog-launches-jfrog-ml-a-revolutionary-mlops-solution/",
       "raw_snippet": "PRESS RELEASE, March 4, 2025 JFrog ML Drives MLOps practices coupled with AI Security",
-      "fetched_at": "2026-08-02T02:29:29.461261+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-ml-from-qwak",
+      "claim": "JFrog ML is the first platform addition that came from the Qwak acquisition",
+      "source_url": "https://jfrog.com/press-room/jfrog-launches-jfrog-ml-a-revolutionary-mlops-solution/",
+      "raw_snippet": "JFrog ML is the first addition to the platform that resulted from QWAK.ai acquisition in 2024.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -31,8 +43,8 @@
       "claim_id": "jfrog-ai-catalog-launched-september-2025-for-governing-opena",
       "claim": "JFrog AI Catalog launched September 2025 for governing OpenAI, Anthropic, NVIDIA NIM, and Hugging Face access",
       "source_url": "https://jfrog.com/press-room/jfrog-launches-ai-catalog-to-secure-and-govern-ai-model-delivery/",
-      "raw_snippet": "September 9, 2025 New AI Catalog Extends the JFrog Platform to Discover, Govern, and Deploy AI Models",
-      "fetched_at": "2026-08-02T02:29:29.461261+00:00",
+      "raw_snippet": "New AI Catalog Extends the JFrog Platform to Discover, Govern, and Deploy AI Models, including the Open-Source NVIDIA Nemotron Models, with Speed, Security, and Compliance",
+      "fetched_at": "2026-12-23T23:13:26+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -65,10 +77,10 @@
     },
     {
       "claim_id": "xray-exports-sboms-in-spdx-and-cyclonedx-but-only-cyclonedx-",
-      "claim": "Xray exports SBOMs in SPDX and CycloneDX, but ONLY CycloneDX is reachable from JFrog CLI",
+      "claim": "Xray exports SBOMs in SPDX, as Tag:Value, JSON or XLSX",
       "source_url": "https://docs.jfrog.com/security/docs/export-scan-results",
       "raw_snippet": "SPDX Export Formats: Tag:Value JSON XLSX (Excel format)",
-      "fetched_at": "2026-08-02T02:29:29.461261+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -100,11 +112,35 @@
       "confidence": "medium-high"
     },
     {
-      "claim_id": "frogbot-is-a-free-git-scanner-that-runs-sca-sast-iac-on-prs-",
-      "claim": "Frogbot is an open-source JFrog bot that scans pull requests and can open fix PRs. It is on the v3 line (v3.6.0, 2026-08-30); v2 is in sunset. Frogbot itself is free to run, but SAST, IaC and contextual analysis are JFrog Advanced Security features, so scanner coverage depends on the subscription.",
-      "source_url": "https://github.com/jfrog/frogbot",
-      "raw_snippet": "JFrog Frogbot is a Git bot that scans your Git repositories for security vulnerabilities",
-      "fetched_at": "2026-09-01T22:06:03+00:00",
+      "claim_id": "frogbot-fixes-vulnerabilities-in-prs-and-commits",
+      "claim": "Frogbot V3 detects and fixes vulnerabilities in pull requests and commits",
+      "source_url": "https://docs.jfrog.com/security/docs/frogbot.md",
+      "raw_snippet": "JFrog Frogbot is a Git-based bot that shifts security left by detecting and fixing vulnerabilities in your pull requests and commits.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-advanced-security-code-iac",
+      "claim": "JFrog Advanced Security covers first-party code and infrastructure-as-code (IaC)",
+      "source_url": "https://docs.jfrog.com/security/docs/advanced-security",
+      "raw_snippet": "It identifies security issues across the software development lifecycle, including problems in first-party code, third-party dependencies, secrets, misconfigurations, and infrastructure-as-code (IaC).",
+      "fetched_at": "2026-12-24T09:36:05+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-advanced-security-contextual-analysis",
+      "claim": "Contextual analysis comes from JFrog Advanced Security, on top of Xray",
+      "source_url": "https://docs.jfrog.com/security/docs/advanced-security",
+      "raw_snippet": "JFrog Advanced Security enhances the results from JFrog Xray by performing contextual analysis on third-party dependencies.",
+      "fetched_at": "2026-12-24T09:36:05+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -113,10 +149,22 @@
     },
     {
       "claim_id": "jfrog-curation-added-compliant-version-selection-cvs-waiver-",
-      "claim": "JFrog Curation added Compliant Version Selection (CVS), waiver requests, MCP Servers public label, and VS Code integration in 2025-2026",
-      "source_url": "https://docs.jfrog.com/releases/docs/security-self-managed-releases",
-      "raw_snippet": "Compliant Version Selection support for Composer packages",
-      "fetched_at": "2026-08-02T02:29:29.461261+00:00",
+      "claim": "JFrog Curation has Compliant Version Selection (CVS)",
+      "source_url": "https://docs.jfrog.com/security/docs/compliant-version-selection",
+      "raw_snippet": "Learn how Compliant Version Selection in JFrog Curation returns the highest policy-compliant version when a requested package version is blocked.",
+      "fetched_at": "2026-12-23T10:35:09+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-mcp-curation-waiver-tools",
+      "claim": "The JFrog MCP server has Curation tools for waiver requests",
+      "source_url": "https://docs.jfrog.com/integrations/docs/jfrog-mcp-server-tools.md",
+      "raw_snippet": "Package compliance, audit events (package downloads and Compliant Version Selection), and waiver requests",
+      "fetched_at": "2026-12-24T09:26:43+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -125,15 +173,39 @@
     },
     {
       "claim_id": "jfrog-saas-pro-tier-published-at-150-month-enterprise-x-at-9",
-      "claim": "JFrog SaaS Pro tier published at $150/month, Enterprise X at $950/month, Enterprise+ on quote; self-managed Pro X ~$27k/yr, Enterprise X ~$48k/yr",
+      "claim": "JFrog SaaS price list: Enterprise X from $950/month. Pro: see jfrog-pricing-saas-pro. Self-managed prices: see jfrog-pricing-self-managed",
       "source_url": "https://jfrog.com/pricing/",
       "raw_snippet": "Enterprise X Starting at: $950 / Month",
-      "fetched_at": "2026-08-02T02:29:29.461261+00:00",
+      "fetched_at": "2026-12-24T09:26:43+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ],
       "confidence": "medium"
+    },
+    {
+      "claim_id": "jfrog-pricing-saas-pro",
+      "claim": "JFrog SaaS price list: Pro $150/month, with a limited-time offer of $50/month",
+      "source_url": "https://jfrog.com/pricing/",
+      "raw_snippet": "Limited Time Offer Pro Artifactory - The Universal Private Registry for all Binaries and AI Artifacts. $150 / Month $50 / Month",
+      "fetched_at": "2026-12-24T09:26:43+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-pricing-enterprise-plus",
+      "claim": "JFrog price list: Enterprise+ has custom pricing, on quote",
+      "source_url": "https://jfrog.com/pricing/",
+      "raw_snippet": "Enterprise + Custom Pricing: Let's Talk",
+      "fetched_at": "2026-12-24T09:28:48+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "jfrog-integrated-its-platform-with-nvidia-enterprise-ai-fact",
@@ -161,10 +233,22 @@
     },
     {
       "claim_id": "post-api-v1-sbom-is-not-a-jfrog-xray-endpoint-sbom-export-is",
-      "claim": "POST /api/v1/sbom is not a JFrog Xray endpoint; SBOM export is POST /xray/api/v2/component/exportDetails",
+      "claim": "Xray has an export component details API that exports to various formats",
       "source_url": "https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi",
       "raw_snippet": "exportDetails Exports component details to various formats",
-      "fetched_at": "2026-08-02T02:24:30.660983+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "xray-exportdetails-path",
+      "claim": "SBOM export through the API is POST /xray/api/v2/component/exportDetails (/api/v2/component/exportDetails under the Xray service root)",
+      "source_url": "https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi.md",
+      "raw_snippet": "\"/api/v2/component/exportDetails\": {",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -173,10 +257,34 @@
     },
     {
       "claim_id": "jf-audit-evaluates-no-policy-violations-unless-watches-proje",
-      "claim": "jf audit evaluates no policy violations unless --watches, --project or --repo-path is passed; --min-severity only filters displayed output; --fail already defaults to true",
+      "claim": "jf audit shows all known vulnerabilities, not policy violations, when none of --watches, --project and --repo-path is given",
       "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
-      "raw_snippet": "Defines the output format of the command. Acceptable values are: table, json, simple-json, sarif and cyclonedx.",
-      "fetched_at": "2026-09-01T21:51:49+00:00",
+      "raw_snippet": "If none of the three options are provided, the command will show all known vulnerabilities.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jf-audit-min-severity-is-display",
+      "claim": "--min-severity sets which issues are displayed",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
+      "raw_snippet": "Set the minimum severity of issues to display.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jf-audit-fail-default",
+      "claim": "jf audit --fail is on by default and returns exit code 3 when a Fail Build rule is matched",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-your-source-code.md",
+      "raw_snippet": "`--fail` | No | true | Returns exit code 3 if a Fail Build rule is matched.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -197,10 +305,34 @@
     },
     {
       "claim_id": "setup-jfrog-cli-v5-exists-and-moves-the-actions-runtime-to-n",
-      "claim": "setup-jfrog-cli v5 exists and moves the Actions runtime to node24; v4 remains supported on node20",
-      "source_url": "https://github.com/jfrog/setup-jfrog-cli/releases",
-      "raw_snippet": "Update default runtime to node24",
-      "fetched_at": "2026-08-02T02:24:30.660983+00:00",
+      "claim": "setup-jfrog-cli v5 runs on the node24 Actions runtime",
+      "source_url": "https://raw.githubusercontent.com/jfrog/setup-jfrog-cli/v5/action.yml",
+      "raw_snippet": "using: \"node24\"",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "setup-jfrog-cli-v4-node20",
+      "claim": "setup-jfrog-cli v4 runs on the node20 Actions runtime",
+      "source_url": "https://raw.githubusercontent.com/jfrog/setup-jfrog-cli/v4/action.yml",
+      "raw_snippet": "using: \"node20\"",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "setup-jfrog-cli-v4-still-released",
+      "claim": "setup-jfrog-cli v4 is still maintained: v4.19.0 was released on 10 December 2026",
+      "source_url": "https://github.com/jfrog/setup-jfrog-cli/releases/tag/v4.19.0",
+      "raw_snippet": "Update default JFrog CLI version to 2.137.0 and promote version to 4.19.0",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -221,10 +353,10 @@
     },
     {
       "claim_id": "jf-docker-scan-resolves-images-through-the-local-docker-daem",
-      "claim": "jf docker scan resolves images through the local Docker daemon and cannot scan an Artifactory ML repository path; jf malicious-scan is the model-file scanner",
-      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/maliciousscan/help.go",
-      "raw_snippet": "[Beta] Scan malicious models (pickle files, etc.) located in the working directory.",
-      "fetched_at": "2026-09-01T21:51:49+00:00",
+      "claim": "jf docker scan scans images locally through the Docker client",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-binaries.md",
+      "raw_snippet": "Use `jf docker scan` to scan Docker containers locally using the Docker client and JFrog Xray.",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -232,16 +364,57 @@
       "confidence": "high"
     },
     {
-      "claim_id": "the-placeholder-hostname-mycompany-jfrog-io-resolves-to-a-re",
-      "claim": "The placeholder hostname mycompany.jfrog.io resolves to a real deactivated JFrog SaaS tenant",
-      "source_url": "live curl and dig, 2026-08-01",
-      "raw_snippet": "curl -i https://mycompany.jfrog.io/artifactory/api/system/ping returns HTTP/1.1 302 with Location: https://landing.jfrog.com/reactivate-server/mycompany. dig resolves it to endpointdns-prod-jfapps-use1-lb.jfrog.io (AWS us-east-1). Replaced with acme.jfrog.io throughout to avoid sending Bearer tokens to a third-party reclaimable host.",
-      "fetched_at": "2026-08-02T02:18:07.832612+00:00",
+      "claim_id": "jf-malicious-scan-model-files",
+      "claim": "jf malicious-scan shows whether local model files, such as Pickles, contain malicious code",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-your-ml-models.md",
+      "raw_snippet": "this tool provides critical visibility into whether model binaries (such as Pickles or H5 files) contain malicious code capable of Remote Code Execution (RCE)",
+      "fetched_at": "2026-12-24T09:26:43+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "references/api-reference.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jf-malicious-scan-beta",
+      "claim": "jf malicious-scan is in beta",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-your-ml-models.md",
+      "raw_snippet": "This feature is currently in Beta",
+      "fetched_at": "2026-12-24T09:26:43+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "references/api-reference.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jf-malicious-scan-licence-docs",
+      "claim": "The JFrog docs page for jf malicious-scan says it is available with a JFrog AI Catalog license",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-your-ml-models.md",
+      "raw_snippet": "This feature is currently in Beta and is available for users with a JFrog AI Catalog license.",
+      "fetched_at": "2026-12-24T09:39:16+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ],
       "confidence": "high"
+    },
+    {
+      "claim_id": "jf-malicious-scan-licence-help",
+      "claim": "The help text of jf malicious-scan that is written for AI agents lists a JFrog Advanced Security entitlement as a prerequisite",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/maliciousscan/help.go",
+      "raw_snippet": "A configured JFrog Platform server (jf c add) with JFrog Advanced Security entitlement.",
+      "fetched_at": "2026-12-24T09:38:56+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high",
+      "verified_via": "browser",
+      "verified_at": "2026-12-24T09:38:56+00:00",
+      "verification_note": "Opened in headless Chrome on 2026-12-24 and the quote was read there. Label used because this source file is short, so an automatic page reader treats it as nearly empty. jf 2.138.1 also prints this line in the help it shows when an AI agent runs it, but not in the help shown in a plain terminal."
     },
     {
       "claim_id": "frogbot-git-bot-scans-repos",
@@ -257,10 +430,10 @@
     },
     {
       "claim_id": "curation-blocks-risky-components-pre-download",
-      "claim": "JFrog Curation blocks risky open-source packages, AI models and IDE extensions before they reach developers",
+      "claim": "JFrog Curation blocks risky open-source packages, AI assets and IDE extensions before they reach developers",
       "source_url": "https://jfrog.com/curation/",
-      "raw_snippet": "JFrog Curation automatically stops risky open-source packages, AI models, IDE extensions, and other third-party components before they ever reach your developers",
-      "fetched_at": "2026-08-02T02:23:11.439636+00:00",
+      "raw_snippet": "JFrog Curation automatically stops risky open-source packages, AI assets, IDE extensions, and other third-party components before they ever reach your developers",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -269,10 +442,10 @@
     },
     {
       "claim_id": "artifactory-as-docker-registry",
-      "claim": "Artifactory acts as a private Docker registry with fine-grained pipeline control",
+      "claim": "Artifactory acts as a secure, private Docker registry",
       "source_url": "https://jfrog.com/help/r/jfrog-artifactory-documentation/docker-repositories",
       "raw_snippet": "Integrating Docker with JFrog Artifactory provides a secure, private, and powerful registry for your Docker images",
-      "fetched_at": "2026-08-02T02:23:11.439636+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -293,10 +466,10 @@
     },
     {
       "claim_id": "oidc-establishes-trust-with-jfrog",
-      "claim": "OIDC integration establishes trust between a trusted CI provider and the JFrog Platform, removing long-lived secrets",
+      "claim": "OIDC integration establishes trust between a trusted CI provider and the JFrog Platform",
       "source_url": "https://jfrog.com/help/r/jfrog-platform-administration-documentation/configure-jfrog-platform-oidc-integration-with-github-actions",
       "raw_snippet": "The integration of JFrog and trusted providers using OIDC establishes trust between the trusted provider and the JFrog Platform",
-      "fetched_at": "2026-08-02T02:23:11.439636+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -304,11 +477,11 @@
       "confidence": "high"
     },
     {
-      "claim_id": "artifactory-rest-api-openapi-index",
-      "claim": "Artifactory REST API reference is published as OpenAPI specifications per project",
-      "source_url": "https://docs.jfrog.com/artifactory/reference",
-      "raw_snippet": "For AI agents: visit https://docs.jfrog.com/artifactory/llms.txt for an index of all pages formatted in Markdown and endpoints in OpenAPI.",
-      "fetched_at": "2026-09-01T21:50:51+00:00",
+      "claim_id": "oidc-no-long-lived-tokens",
+      "claim": "With OIDC there is no need to store long-lived access tokens as GitHub secrets",
+      "source_url": "https://docs.jfrog.com/integrations/docs/authenticating-via-the-cli.md",
+      "raw_snippet": "This eliminates the need to store long-lived access tokens as GitHub secrets.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -365,10 +538,10 @@
     },
     {
       "claim_id": "artifactory-rest-api-index",
-      "claim": "The Artifactory REST API reference lives at docs.jfrog.com/artifactory/reference, and docs.jfrog.com/artifactory/llms.txt is its machine-readable index.",
-      "source_url": "https://docs.jfrog.com/artifactory/reference",
-      "raw_snippet": "For AI agents: visit https://docs.jfrog.com/artifactory/llms.txt for an index of all pages formatted in Markdown and endpoints in OpenAPI.",
-      "fetched_at": "2026-09-01T21:50:51+00:00",
+      "claim": "The Artifactory REST API reference lives at docs.jfrog.com/artifactory/reference, and docs.jfrog.com/artifactory/llms.txt is its machine-readable index. (page: https://docs.jfrog.com/artifactory/reference)",
+      "source_url": "https://docs.jfrog.com/artifactory/llms.txt",
+      "raw_snippet": "Each section below links to its own llms.txt, which indexes every page in that section.",
+      "fetched_at": "2026-12-23T00:29:19+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -376,7 +549,7 @@
     },
     {
       "claim_id": "jfrog-hosting-models-page",
-      "claim": "JFrog's hosting-model documentation is the system-architecture page; the former public cloud-region list is no longer published there.",
+      "claim": "JFrog's hosting-model documentation is the system-architecture page.",
       "source_url": "https://docs.jfrog.com/installation/docs/system-architecture",
       "raw_snippet": "System Architecture Checksum-Based Storage Checksum-Based Storage Implementation SHA-256 Support High Availability",
       "fetched_at": "2026-09-01T21:49:17+00:00",
@@ -397,14 +570,26 @@
     },
     {
       "claim_id": "jf-cli-2-122",
-      "claim": "JFrog CLI 2.124.0 is the current release, published 2026-09-07.",
-      "source_url": "https://github.com/jfrog/jfrog-cli/releases",
-      "raw_snippet": "Releases · jfrog/jfrog-cli Release list 2.124.0 2.123.0 2.122.0",
-      "fetched_at": "2026-09-14T00:00:00+00:00",
+      "claim": "JFrog CLI 2.124.0 was released in September 2026.",
+      "source_url": "https://github.com/jfrog/jfrog-cli/releases/tag/v2.124.0",
+      "raw_snippet": "Release 2.124.0",
+      "fetched_at": "2026-12-23T23:13:26+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ]
+    },
+    {
+      "claim_id": "jfrog-cli-releases-page",
+      "claim": "JFrog publishes JFrog CLI versions and their changelogs on the GitHub releases page of jfrog/jfrog-cli",
+      "source_url": "https://github.com/jfrog/jfrog-cli/releases",
+      "raw_snippet": "Releases · jfrog/jfrog-cli",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "jf-output-format-values",
@@ -430,27 +615,40 @@
     },
     {
       "claim_id": "jf-enrich-rejects-spdx",
-      "claim": "JFrog CLI's enrich command documents that SPDX input is not accepted, corroborating that the CLI emits and ingests CycloneDX only.",
+      "claim": "The help text of JFrog CLI's enrich command says that its input must be CycloneDX JSON and that SPDX is not accepted.",
       "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/enrich/help.go",
       "raw_snippet": "Input must be CycloneDX JSON; SPDX or other formats are not accepted.",
-      "fetched_at": "2026-09-01T21:49:17+00:00",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ],
       "verified_via": "browser",
-      "verified_at": "2026-09-01T21:50:51+00:00"
+      "verified_at": "2026-12-24T09:07:04+00:00",
+      "verification_note": "Opened in headless Chrome on 2026-12-24 and the quote was read there. Label kept because the statement appears only in this short source file, which an automatic page reader treats as nearly empty. A longer official page was looked for on 2026-12-24 in 529 JFrog documentation and source pages; none states it."
     },
     {
       "claim_id": "xray-exportdetails-spdx-format-required",
-      "claim": "On POST /xray/api/v2/component/exportDetails, spdx_format (json or tag-value) is required whenever spdx is true, and a call with no content selector returns 400.",
-      "source_url": "https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi",
-      "raw_snippet": "spdx_format (json, tag-value) - required when spdx: true",
-      "fetched_at": "2026-09-01T21:49:17+00:00",
+      "claim": "On POST /xray/api/v2/component/exportDetails, spdx_format (json or tag-value) is required whenever spdx is true.",
+      "source_url": "https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi.md",
+      "raw_snippet": "`spdx_format` (`json`, `tag-value`) — required when `spdx: true`",
+      "fetched_at": "2026-12-24T08:54:19+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ]
+    },
+    {
+      "claim_id": "xray-exportdetails-needs-selector",
+      "claim": "Calling exportDetails without a content selector returns 400",
+      "source_url": "https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi.md",
+      "raw_snippet": "Calling the endpoint without any content selector returns `400",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "cbom-is-cryptography-bom",
@@ -465,34 +663,33 @@
     },
     {
       "claim_id": "hf-repo-version-framing",
-      "claim": "Hugging Face repositories are supported from Artifactory 7.77; as of Artifactory 7.111.1 all new local and remote Hugging Face repositories use the Machine Learning repository layout by default, and older repositories had to be migrated before June 2026.",
+      "claim": "As of Artifactory 7.111.1 all new local and remote Hugging Face repositories use the Machine Learning repository layout by default, and older repositories had to be migrated before June 2026.",
       "source_url": "https://docs.jfrog.com/artifactory/docs/hugging-face-repositories",
       "raw_snippet": "As of Artifactory 7.111.1, all new local and remote Hugging Face repositories use the ​Machine Learning repository layout​​ by default. Any older repositories must be migrated before June 2026 to preserve complete functionality.",
-      "fetched_at": "2026-09-01T21:49:17+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ]
     },
     {
-      "claim_id": "jfrog-cloud-region-list-unpublished",
-      "claim": "JFrog no longer publishes a public cloud-region list: the former NATed-IPs page renders an empty shell, jfrog.com/cloud-service-providers-and-regions/ returns 404, and the hosting-models region URL 301s to the self-managed system-architecture page, which lists no regions. Israeli region availability therefore cannot be confirmed from any official source.",
-      "source_url": "https://docs.jfrog.com/installation/docs/system-architecture",
-      "raw_snippet": "System Architecture Checksum-Based Storage Checksum-Based Storage Implementation SHA-256 Support High Availability",
-      "fetched_at": "2026-09-01T21:50:51+00:00",
-      "verified_via": "browser",
-      "verified_at": "2026-09-01T21:50:51+00:00",
+      "claim_id": "hf-libraries-need-7-77",
+      "claim": "Resolving Hugging Face models with libraries needs Artifactory 7.77 or later",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/hugging-face-repositories",
+      "raw_snippet": "Artifactory version 7.77 and above Hugging Face client version 0.19.0 and above",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
-      ]
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "frogbot-v3-6-0-current",
-      "claim": "Frogbot's current release is v3.6.0, published 2026-08-30, and the floating v3 tag is the one to pin.",
+      "claim": "JFrog publishes Frogbot releases on GitHub",
       "source_url": "https://github.com/jfrog/frogbot/releases",
       "raw_snippet": "Releases · jfrog/frogbot",
-      "fetched_at": "2026-09-01T22:06:03+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
@@ -500,10 +697,10 @@
     },
     {
       "claim_id": "acme-jfrog-io-is-a-documentation-placeholder",
-      "claim": "https://acme.jfrog.io, https://acme.jfrog.io/artifactory and https://acme.jfrog.io/xray are placeholder hostnames used in this skill's examples, matching JFrog's own documentation convention of a <your-company>.jfrog.io platform base URL with /artifactory and /xray service paths beneath it. They are not endpoints a reader should call.",
-      "source_url": "https://docs.jfrog.com/artifactory/reference",
-      "raw_snippet": "For AI agents: visit https://docs.jfrog.com/artifactory/llms.txt for an index of all pages formatted in Markdown and endpoints in OpenAPI.",
-      "fetched_at": "2026-09-01T22:06:18+00:00",
+      "claim": "acme.jfrog.io is a placeholder hostname that JFrog's own documentation uses in examples. This skill's examples use it the same way, as https://acme.jfrog.io, https://acme.jfrog.io/artifactory and https://acme.jfrog.io/xray.",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "For example: `acme.jfrog.io/docker-local`",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md",
@@ -512,55 +709,135 @@
     },
     {
       "claim_id": "jfrog-docs-index-llms",
-      "claim": "JFrog publishes machine-readable documentation indexes at https://docs.jfrog.com/llms.txt and https://docs.jfrog.com/security/llms.txt, and every documentation page has a .md variant.",
-      "source_url": "https://docs.jfrog.com/artifactory/reference",
-      "raw_snippet": "For AI agents: visit https://docs.jfrog.com/artifactory/llms.txt for an index of all pages formatted in Markdown and endpoints in OpenAPI.",
-      "fetched_at": "2026-09-01T22:19:45+00:00",
+      "claim": "JFrog publishes machine-readable documentation indexes at https://docs.jfrog.com/llms.txt and https://docs.jfrog.com/security/llms.txt",
+      "source_url": "https://docs.jfrog.com/llms.txt",
+      "raw_snippet": "Each project below either links to its own llms.txt, which contains a full index of that project's documentation",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
       "appears_in": [
         "references/domain-checklist.md"
       ]
+    },
+    {
+      "claim_id": "jfrog-docs-md-variant",
+      "claim": "Every JFrog documentation page has a .md variant",
+      "source_url": "https://docs.jfrog.com/artifactory/reference",
+      "raw_snippet": "Append .md to any documentation page URL to get its markdown version.",
+      "fetched_at": "2026-12-24T09:07:04+00:00",
+      "appears_in": [
+        "references/domain-checklist.md"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "jfrog-cli-source-repos",
-      "claim": "JFrog CLI commands and flags are defined declaratively in https://github.com/jfrog/jfrog-cli-security (cli/docs/flags.go, cli/scancommands.go) and https://github.com/jfrog/jfrog-cli, which are the source of truth for whether a flag exists.",
-      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
-      "raw_snippet": "Defines the output format of the command. Acceptable values are: table, json, simple-json, sarif and cyclonedx.",
-      "fetched_at": "2026-09-01T22:19:45+00:00",
+      "claim": "https://github.com/jfrog/jfrog-cli-security holds the security commands of JFrog CLI",
+      "source_url": "https://github.com/jfrog/jfrog-cli-security",
+      "raw_snippet": "jfrog-cli-security is a Go module that encompasses the security commands of JFrog CLI",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "references/domain-checklist.md"
       ]
     },
     {
+      "claim_id": "jfrog-cli-main-repo",
+      "claim": "https://github.com/jfrog/jfrog-cli is the source repository of JFrog CLI",
+      "source_url": "https://github.com/jfrog/jfrog-cli",
+      "raw_snippet": "JFrog CLI is a compact and smart client that provides a simple interface",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "references/domain-checklist.md"
+      ],
+      "confidence": "high"
+    },
+    {
       "claim_id": "jf-build-scan-command",
-      "claim": "jf build-scan (alias bs) exists and gates a published build. Its flags include --fail, --vuln, --violations, --rescan, --trigger-scan-retries, --format and --project.",
-      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
-      "raw_snippet": "BuildScan: {",
-      "fetched_at": "2026-09-01T22:19:45+00:00",
+      "claim": "jf build-scan (alias bs) scans published builds for security vulnerabilities and license issues",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-published-builds.md",
+      "raw_snippet": "The `build-scan` command scans published builds for security vulnerabilities and license compliance issues.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ]
+    },
+    {
+      "claim_id": "jf-build-scan-fail-flag",
+      "claim": "jf build-scan --fail is on by default and returns exit code 3 when fail-build violations are found",
+      "source_url": "https://docs.jfrog.com/security/docs/scan-published-builds.md",
+      "raw_snippet": "`--fail` | Default: true | If fail build violations are found, it will return exit code of `3`.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "gate-selector-flags-mutually-exclusive",
-      "claim": "--watches, --project and --repo-path are mutually exclusive on jf audit and jf scan: --watches is documented as incompatible with the other two, and each of the other two is accepted only if the others are absent. If none of the three is given, the command shows all known vulnerabilities rather than evaluating policy.",
+      "claim": "--watches cannot be combined with --project or --repo-path",
       "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
       "raw_snippet": "Comma-separated list of Xray watches to determine violations. Supported violations are CVEs, operational risk, and Licenses. Incompatible with --project and --repo-path.",
-      "fetched_at": "2026-09-01T22:19:45+00:00",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "SKILL.md",
         "SKILL_HE.md"
       ]
     },
     {
+      "claim_id": "gate-selector-repo-path",
+      "claim": "--repo-path is accepted only without --project and --watches",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
+      "raw_snippet": "The command accepts this option only if the --project and --watches options are not provided.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "gate-selector-project",
+      "claim": "--project is accepted only without --repo-path and --watches",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-security/main/cli/docs/flags.go",
+      "raw_snippet": "The command accepts this option only if the --repo-path and --watches options are not provided.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
       "claim_id": "xray-create-policy-rule-priority",
-      "claim": "On POST /xray/api/v2/policies each rule carries a `priority` integer, `fail_build` and `notify_watch_recipients` are plain booleans, and `block_download` is an object with `active` and `unscanned`.",
+      "claim": "Each Xray policy rule can carry a priority; lower numbers rank higher",
       "source_url": "https://docs.jfrog.com/security/reference/create-policy_policies-v2-openapi.md",
-      "raw_snippet": "Security policy with severity and build failure grace period",
-      "fetched_at": "2026-09-01T22:19:45+00:00",
+      "raw_snippet": "Priority for ordering between rules. Lower numbers indicate higher priority.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
       "appears_in": [
         "scripts/xray_client.py"
       ]
+    },
+    {
+      "claim_id": "xray-policy-block-download-object",
+      "claim": "In an Xray policy rule, block_download is an object with active and unscanned",
+      "source_url": "https://docs.jfrog.com/security/reference/create-policy_policies-v2-openapi.md",
+      "raw_snippet": "\"block_download\": { \"active\": true, \"unscanned\": true }",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "scripts/xray_client.py"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "xray-policy-plain-booleans",
+      "claim": "In an Xray policy rule, fail_build and notify_watch_recipients are plain booleans",
+      "source_url": "https://docs.jfrog.com/security/reference/create-policy_policies-v2-openapi.md",
+      "raw_snippet": "\"fail_build\": true, \"notify_watch_recipients\": true",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "scripts/xray_client.py"
+      ],
+      "confidence": "high"
     },
     {
       "claim_id": "xray-scanartifact-componentid",
@@ -572,12 +849,403 @@
         "scripts/xray_client.py",
         "SKILL.md"
       ]
+    },
+    {
+      "claim_id": "jfrog-saas-regions-israel",
+      "claim": "JFrog public regions API lists Azure Israel Central (2026-12-23)",
+      "source_url": "https://my.jfrog.com/api/jmis/v1/regions",
+      "raw_snippet": "\"region_name\":\"Israel Central\",\"region_code\":\"p-azure-prod-ilc\"",
+      "fetched_at": "2026-12-23T00:20:41+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "jfrog-saas-region-tel-aviv",
+      "claim": "JFrog public regions API lists AWS Tel Aviv",
+      "source_url": "https://my.jfrog.com/api/jmis/v1/regions",
+      "raw_snippet": "\"region_name\":\"Tel Aviv\",\"region_code\":\"p-aws-prod-ilc1\"",
+      "fetched_at": "2026-12-23T00:20:41+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "docker-access-methods",
+      "claim": "A Docker subdomain address on JFrog SaaS joins the instance name and the repository key before .jfrog.io",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "For example: `acme-docker-local.jfrog.io`",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "docker-repository-path-method",
+      "claim": "With the repository path method the repository name is part of the image path",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "This is done by embedding the name of the repository being accessed into the image path.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "docker-no-proxy-repository-path",
+      "claim": "Without a reverse proxy, Artifactory works as a Docker registry over HTTP only, on an insecure connection",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "you can work with Artifactory as a Docker registry without a reverse proxy on an insecure connection (i.e. only HTTP is supported, not HTTPS)",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "docker-no-localhost-8082",
+      "claim": "An Artifactory Docker registry cannot be reached as localhost",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "you cannot access an Artifactory Docker registry as localhost",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "docker-no-proxy-ip-8082",
+      "claim": "Without a proxy, JFrog documents using the machine IP address with port 8082",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "then you must specify your Artifactory URL as `http://` `10.1.16.114:8082`",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "docker-no-context-path",
+      "claim": "A Docker registry path cannot contain the /artifactory context path",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/additional-docker-information.md",
+      "raw_snippet": "You cannot use a context path when providing the registry path",
+      "fetched_at": "2026-12-23T00:48:11+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "build-scan-vuln-hides-missing-policy",
+      "claim": "jf build-scan errors when no Fail Build policy covers the build, but continues and exits 0 when --vuln is set (ScanBuild, as compiled into jf 2.138.1; exit codes 1 and 0 seen against a local mock)",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-client-go/279232105d6c/xray/services/buildscan.go",
+      "raw_snippet": "If the includeVulnerabilities flag is true and error is \"No Xray Fail build....\" continue to getBuildScanResults to get vulnerabilities",
+      "fetched_at": "2026-12-23T01:19:03+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "xray-violations-min-severity",
+      "claim": "The violations filter field is min_severity",
+      "source_url": "https://docs.jfrog.com/security/reference/get-violations.md",
+      "raw_snippet": "Filter violations with severity equal to or higher than this value.",
+      "fetched_at": "2026-12-23T00:13:32+00:00",
+      "appears_in": [
+        "scripts/xray_client.py"
+      ]
+    },
+    {
+      "claim_id": "xray-report-severities",
+      "claim": "The vulnerabilities report filter field is severities, a list",
+      "source_url": "https://docs.jfrog.com/security/reference/generate-vulnerabilities-report.md",
+      "raw_snippet": "\"severities\": [ \"High\", \"Medium\" ]",
+      "fetched_at": "2026-12-23T00:13:34+00:00",
+      "appears_in": [
+        "scripts/xray_client.py"
+      ]
+    },
+    {
+      "claim_id": "build-promote-moves-by-default",
+      "claim": "jf rt build-promote moves artifacts out of the source repo unless --copy is passed",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-artifactory/main/artifactory/docs/buildpromote/help.go",
+      "raw_snippet": "Default behavior moves (not copies) artifacts; pass --copy=true to retain in the source repo.",
+      "fetched_at": "2026-12-23T01:23:11+00:00",
+      "appears_in": [
+        "references/api-reference.md"
+      ]
+    },
+    {
+      "claim_id": "rt-delete-quiet-in-ci",
+      "claim": "jf rt delete skips the confirmation prompt by default when CI is set",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-cli-artifactory/main/cliutils/flagkit/flags.go",
+      "raw_snippet": "[Default: $CI] Set to true to skip the delete confirmation message.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "references/api-reference.md"
+      ]
+    },
+    {
+      "claim_id": "rt-delete-dry-run",
+      "claim": "jf rt delete --dry-run shows what would be deleted without deleting it",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/generic-files.md",
+      "raw_snippet": "If true, the command only indicates which artifacts would be deleted, but does not actually delete them.",
+      "fetched_at": "2026-12-24T09:36:05+00:00",
+      "appears_in": [
+        "references/api-reference.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jfrog-pricing-self-managed",
+      "claim": "JFrog self-managed list prices: Pro X from $27,000 a year, Enterprise X from $51,000 a year",
+      "source_url": "https://jfrog.com/pricing/",
+      "raw_snippet": "Pro X Starting at $27,000 / Year Request a Quote Enterprise X Starting at: $51,000 / Year",
+      "fetched_at": "2026-12-23T10:43:14+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "setup-action-oidc-outputs",
+      "claim": "The setup action exposes the exchanged token as the step output oidc-token",
+      "source_url": "https://raw.githubusercontent.com/jfrog/setup-jfrog-cli/v5/action.yml",
+      "raw_snippet": "JFrog OIDC token generated by the Setup JFrog CLI when setting oidc-provider-name.",
+      "fetched_at": "2026-12-23T10:43:14+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "setup-action-oidc-user-output",
+      "claim": "The setup action exposes the username as the step output oidc-user",
+      "source_url": "https://raw.githubusercontent.com/jfrog/setup-jfrog-cli/v5/action.yml",
+      "raw_snippet": "JFrog OIDC username from the OIDC token generated by the Setup JFrog CLI when setting oidc-provider-name.",
+      "fetched_at": "2026-12-23T10:43:14+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "docker-scan-needs-no-push-or-indexing",
+      "claim": "jf docker scan scans a local image that was never pushed to Artifactory, so it needs no indexed repository",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/jf-docker.md",
+      "raw_snippet": "The image does not need to be pushed to Artifactory first.",
+      "fetched_at": "2026-12-23T10:43:14+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "watch-existing-content",
+      "claim": "A new watch does not scan existing artifacts until a scan-triggering event or Apply on Existing Content",
+      "source_url": "https://docs.jfrog.com/security/docs/watches-in-jfrog-xray.md",
+      "raw_snippet": "until a scan-triggering event happens, artifacts already existing in the system will not be scanned by the Watch",
+      "fetched_at": "2026-12-23T10:44:41+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "block-unscanned-policy-option",
+      "claim": "Xray blocks download of artifacts not yet scanned when the policy has Block Unscanned enabled",
+      "source_url": "https://docs.jfrog.com/security/docs/watches-in-jfrog-xray.md",
+      "raw_snippet": "If the policy has **Block Unscanned** enabled, Xray blocks their download until the rescan completes.",
+      "fetched_at": "2026-12-23T10:44:41+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "scripts/xray_client.py"
+      ]
+    },
+    {
+      "claim_id": "packages-have-several-files",
+      "claim": "Several package types consist of multiple underlying files",
+      "source_url": "https://docs.jfrog.com/administration/docs/cleanup-policies.md",
+      "raw_snippet": "Several package types consist of multiple underlying files.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "maven-package-lead-file",
+      "claim": "A Maven package is judged by its .pom file but cleaned up as a whole package",
+      "source_url": "https://docs.jfrog.com/administration/docs/cleanup-policies.md",
+      "raw_snippet": "in a Maven package, the policy checks the statistics of the `.pom` file. If the file meets the criteria, the entire package is eligible for cleanup.",
+      "fetched_at": "2026-12-24T09:33:37+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "jf-config-access-token-stdin",
+      "claim": "Passing an access token as an argument exposes it on the process command line; JFrog documents --access-token-stdin instead",
+      "source_url": "https://docs.jfrog.com/integrations/docs/authenticating-via-the-cli.md",
+      "raw_snippet": "puts it on the process command line. In CI and other shared environments, pipe the token instead",
+      "fetched_at": "2026-12-23T10:47:23+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "references/api-reference.md"
+      ]
+    },
+    {
+      "claim_id": "builds-must-be-indexed",
+      "claim": "Xray does not scan builds unless they are explicitly indexed",
+      "source_url": "https://docs.jfrog.com/security/docs/index-xray-resources.md",
+      "raw_snippet": "Xray does not automatically scan all repositories, builds, or artifacts unless they are explicitly indexed",
+      "fetched_at": "2026-12-23T10:47:23+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "requests-netrc-overrides-header",
+      "claim": "The requests library replaces an Authorization header with ~/.netrc credentials for the same host",
+      "source_url": "https://requests.readthedocs.io/en/latest/user/authentication/",
+      "raw_snippet": "The netrc file overrides raw HTTP authentication headers set with headers=.",
+      "fetched_at": "2026-12-23T10:47:23+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "scripts/artifactory_client.py",
+        "scripts/xray_client.py"
+      ]
+    },
+    {
+      "claim_id": "jf-docker-username",
+      "claim": "jf docker needs a username with a reference token",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/jf-docker.md",
+      "raw_snippet": "will fail with `username is empty`",
+      "fetched_at": "2026-12-23T10:42:44+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "jfrog-office-netanya",
+      "claim": "JFrog lists an office in Netanya",
+      "source_url": "https://jfrog.com/contact-us/",
+      "raw_snippet": "Israel - Netanya",
+      "fetched_at": "2026-12-23T11:08:01+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "jfrog-office-tel-aviv",
+      "claim": "JFrog lists an office in Tel Aviv",
+      "source_url": "https://jfrog.com/contact-us/",
+      "raw_snippet": "Israel - Tel Aviv",
+      "fetched_at": "2026-12-23T11:08:01+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "aql-null-zero-downloads",
+      "claim": "Zero-value stat fields are null, not 0",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/aql-examples.md",
+      "raw_snippet": "Use `null` not `0` for zero-value stat fields",
+      "fetched_at": "2026-12-23T11:06:34+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "aql-remote-downloaded",
+      "claim": "Downloads through a smart remote repository are recorded in stat.remote_downloaded",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/aql-entities-fields-reference.md",
+      "raw_snippet": "The last time an item was downloaded from a smart remote repository proxy.",
+      "fetched_at": "2026-12-23T14:59:08+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "smart-remote-cleanup-risk",
+      "claim": "Without reported statistics, cleanup at the source can remove artifacts still used through another Artifactory",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/smart-remote-repositories.md",
+      "raw_snippet": "the distant Artifactory is not aware if users on your end continue to use the artifact (by downloading it from your local cache), and may end up cleaning up the original artifact.",
+      "fetched_at": "2026-12-23T14:59:08+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ]
+    },
+    {
+      "claim_id": "federated-delete-replicated",
+      "claim": "Deletes in a Federated repository are synchronised to the other members",
+      "source_url": "https://docs.jfrog.com/artifactory/docs/what-are-federated-repositories.md",
+      "raw_snippet": "Real-time, incremental sync triggered by individual artifact operations (create, update, delete, property changes).",
+      "fetched_at": "2026-12-23T14:59:08+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "references/api-reference.md"
+      ]
+    },
+    {
+      "claim_id": "xray-summary-path-prefix",
+      "claim": "Artifact summary paths start with the Artifactory ID",
+      "source_url": "https://docs.jfrog.com/security/reference/artifact-summary_artifacts-v2-openapi.md",
+      "raw_snippet": "The path must start with the artifactory_id (default for Xray 3.x).",
+      "fetched_at": "2026-12-23T14:59:08+00:00",
+      "appears_in": [
+        "scripts/xray_client.py"
+      ]
+    },
+    {
+      "claim_id": "promotion-reply-lists-errors",
+      "claim": "A build promotion reply carries messages with a level of error, warning or info",
+      "source_url": "https://docs.jfrog.com/integrations/reference/promotebuild.md",
+      "raw_snippet": "\"enum\": [ \"error\", \"warning\", \"info\" ]",
+      "fetched_at": "2026-12-23T17:42:04+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md",
+        "scripts/artifactory_client.py"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim_id": "build-scan-fails-when-build-not-indexed",
+      "claim": "jf build-scan returns an error when Xray answers that the build is not selected for indexing (ScanBuild and triggerScan in jfrog-client-go)",
+      "source_url": "https://raw.githubusercontent.com/jfrog/jfrog-client-go/master/xray/services/buildscan.go",
+      "raw_snippet": "xrayScanBuildNotSelectedForIndexing = \"is not selected for indexing\"",
+      "fetched_at": "2026-12-23T17:42:04+00:00",
+      "appears_in": [
+        "SKILL.md",
+        "SKILL_HE.md"
+      ],
+      "confidence": "high"
     }
   ],
-  "version_target": "1.3.0",
+  "version_target": "1.4.2",
   "audit_date": "2026-08-01",
   "auditor": "claude-opus-5 (skills-il update-skill phase 3, applied)",
-  "summary": "Phase 3 audit of jfrog-devops at v1.2.0, applied as v1.3.0. Verified against JFrog CLI 2.117.0 executed locally, not from training data. Found and fixed: (1) the SaaS-regions claim was INVERTED, JFrog Cloud has three Israeli regions (AWS Tel Aviv, Azure Israel Central, GCP me-west1 Tel Aviv), and the claim had been carried unverified from v1.1.1 through two audits; (2) `jf scan --format=spdx` does not exist and the CLI rejects it; (3) POST /api/v1/sbom is not a real endpoint; (4) `jf audit --fail --min-severity=High` was presented as a CI gate but evaluates no policy without --watches/--project/--repo-path; (5) the US-export-controls gotcha described behavior Xray does not have; (6) `jf docker scan` cannot scan an ML repo path; (7) frogbot@v2 is in sunset, setup-jfrog-cli v5 exists, CLI is 2.117.0 not 2.103.0; (8) the Hugging Face June 2026 deadline has passed; (9) the mycompany.jfrog.io placeholder resolves to a real deactivated JFrog tenant, a credential-leak vector.",
+  "summary": "Phase 3 audit of jfrog-devops at v1.2.0, applied as v1.3.0. Verified against JFrog CLI 2.117.0 executed locally, not from training data. Found and fixed: (1) the SaaS-regions claim was INVERTED, JFrog Cloud has three Israeli regions (AWS Tel Aviv, Azure Israel Central, GCP me-west1 Tel Aviv), and the claim had been carried unverified from v1.1.1 through two audits [Superseded 2026-12-23: JFrog's public regions API lists two Israeli regions, AWS Tel Aviv and Azure Israel Central.]; (2) `jf scan --format=spdx` does not exist and the CLI rejects it; (3) POST /api/v1/sbom is not a real endpoint; (4) `jf audit --fail --min-severity=High` was presented as a CI gate but evaluates no policy without --watches/--project/--repo-path; (5) the US-export-controls gotcha described behavior Xray does not have; (6) `jf docker scan` cannot scan an ML repo path; (7) frogbot@v2 is in sunset, setup-jfrog-cli v5 exists, CLI is 2.117.0 not 2.103.0; (8) the Hugging Face June 2026 deadline has passed; (9) the mycompany.jfrog.io placeholder resolves to a real deactivated JFrog tenant, a credential-leak vector.",
   "decisions_made": [
     "Bumped 1.2.0 -> 1.3.0 (minor: correctness fixes across auth, SBOM, CI gating, regions, and version pins; no scope change).",
     "RETIRED the SaaS-regions claim outright rather than editing it. It was wrong, and it had been marked 'Carried from v1.1.1' and passed through two audits unverified.",
@@ -589,12 +1257,13 @@
     "PROCESS CHANGE: claims marked 'carried from a prior version' are now re-verified against source rather than inherited. Two of this pass's worst findings were inherited claims.",
     "Replaced the Pipelines EOL citation: jfrog.com/help/r/jfrog-release-information/pipelines-end-of-life returns HTTP 200 but serves a legacydocs DIRECTORY INDEX, not an EOL page. A status-code-only link check passes it. The canonical page is docs.jfrog.com/releases/docs/pipeline-deprecation-end-of-life, which confirms the May 1 2026 date verbatim. The claim was right; the citation was a soft-404.",
     "Removed the 'JFrog Platform Documentation' reference row: jfrog.com/help/r/jfrog-platform-administration-documentation now lands on the generic 'Welcome to JFrog Docs' homepage, so its stated purpose (repository management, permissions, HA setup) no longer describes the destination.",
-    "Rewrote the curl auth examples to read $JF_URL and $JF_ACCESS_TOKEN from the environment instead of hardcoding a host and pasting a literal token. Removes the last placeholder URL from the gate's input and keeps tokens out of shell history."
+    "Rewrote the curl auth examples to read $JF_URL and $JF_ACCESS_TOKEN from the environment instead of hardcoding a host and pasting a literal token. Removes the last placeholder URL from the gate's input and keeps tokens out of shell history.",
+    "1.4.2 corrects known errors in 1.4.1. Script behaviour was tested against a local mock server only, not against a JFrog instance."
   ],
   "out_of_scope": [
     "AppTrust and the Evidence/jf evd namespace: launched Sept 2025, missed by the v1.2.0 audit, still uncovered. Highest-value addition for the next pass, since it supersedes build-info promotion as the current promotion model.",
     "jf skills (Artifactory as an agent-skill registry), jf mcp (JFrog MCP server for Claude Code and Cursor), jf setup, jf hugging-face, jf sbom-enrich, jf curation-audit, jf exchange-oidc-token: all absent, all logged.",
     "The missing setup path (how to actually create repositories, the local/remote/virtual model, Xray indexing onboarding, and an end-to-end policy-to-watch-to-gate walkthrough). The four Examples describe outcomes without commands. Structural, deferred.",
-    "Self-managed pricing figures (~$27k/yr Pro X, ~$48k/yr Enterprise X) remain sourced only to third-party trackers, one of which is 403-blocked. Still confidence: medium, unverified against JFrog directly."
+    "Self-managed pricing figures (~$27k/yr Pro X, ~$48k/yr Enterprise X) remain sourced only to third-party trackers, one of which is 403-blocked. Still confidence: medium, unverified against JFrog directly. [Superseded 2026-12-23: JFrog publishes Pro X from $27,000 and Enterprise X from $51,000 a year on its pricing page.]"
   ]
 }

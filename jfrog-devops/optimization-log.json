@@ -35,7 +35,7 @@
       "id": "israeli-angle-must-be-decision-relevant",
       "date": "2026-08-01",
       "severity": "medium",
-      "lesson": "Of five Israel-flavored gotchas, one was factually inverted, one fabricated, and two were generic filler that would read identically in any directory skill (Sunday-Thursday deploy cycles, SSO with Azure AD). A real Israeli angle changes a decision. Here the strongest available ones were sitting unused: JFrog is an Israeli company (Netanya, NASDAQ FROG), and JFrog Cloud has three Israeli regions.",
+      "lesson": "Of five Israel-flavored gotchas, one was factually inverted, one fabricated, and two were generic filler that would read identically in any directory skill (Sunday-Thursday deploy cycles, SSO with Azure AD). A real Israeli angle changes a decision. Here the strongest available ones were sitting unused: JFrog is an Israeli company (Netanya, NASDAQ FROG), and JFrog Cloud has three Israeli regions. [Superseded 2026-12-23: JFrog's public regions API lists two Israeli regions, AWS Tel Aviv and Azure Israel Central.]",
       "applies_to": "all skills-il skills"
     },
     {
@@ -70,7 +70,7 @@
       "id": "js-rendered-docs-need-the-content-api",
       "date": "2026-08-02",
       "severity": "medium",
-      "lesson": "jfrog.com/help/r/* is a Fluid Topics SPA: curl and even document.body see only nav chrome, and the doc content is not in the iframe DOM either. The readable path is the page's own content API (/help/api/khub/maps/<mapId>/pages), discoverable from performance.getEntriesByType('resource'). This is how the three Israeli cloud regions were confirmed with their AWS/Azure/GCP parents. Mark such entries verified_via=browser with verified_at.",
+      "lesson": "jfrog.com/help/r/* is a Fluid Topics SPA: curl and even document.body see only nav chrome, and the doc content is not in the iframe DOM either. The readable path is the page's own content API (/help/api/khub/maps/<mapId>/pages), discoverable from performance.getEntriesByType('resource'). This is how the three Israeli cloud regions were confirmed with their AWS/Azure/GCP parents. Mark such entries verified_via=browser with verified_at. [Superseded 2026-12-23: JFrog's public regions API lists two Israeli regions, AWS Tel Aviv and Azure Israel Central.]",
       "applies_to": "any skill citing jfrog.com/help or another Fluid Topics doc site"
     }
   ],
@@ -119,7 +119,7 @@
     {
       "id": "self-managed-pricing-unverified",
       "priority": "low",
-      "note": "The ~$27k/yr Pro X and ~$48k/yr Enterprise X self-managed figures are sourced only to third-party trackers (vendr.com is 403-blocked to automated fetches, checkthat.ai is 200). SaaS tier prices ARE verified against jfrog.com/pricing (Pro $150/mo list, currently promo $50/mo; Enterprise X from $950/mo; Enterprise+ on quote). Keep the self-managed numbers at confidence: medium or drop them."
+      "note": "The ~$27k/yr Pro X and ~$48k/yr Enterprise X self-managed figures are sourced only to third-party trackers (vendr.com is 403-blocked to automated fetches, checkthat.ai is 200). SaaS tier prices ARE verified against jfrog.com/pricing (Pro $150/mo list, currently promo $50/mo; Enterprise X from $950/mo; Enterprise+ on quote). Keep the self-managed numbers at confidence: medium or drop them. [Resolved in 1.4.2: JFrog's pricing page lists Pro X from $27,000 and Enterprise X from $51,000 a year.]"
     }
   ],
   "link_health": {
@@ -144,7 +144,7 @@
         "Expert CRITICAL deferred to next cycle (recorded in references/domain-checklist.md 'Not covered'): permissions and access model (Permission Targets, Read/Annotate/Deploy/Delete/Manage, scoped vs platform tokens). Most real failures on this skill's happy path are permission failures, and Troubleshooting still answers 401 with 'generate a new token', which is wrong for the more common 403 shape.",
         "Expert CRITICAL deferred: Release Bundles v2 / Lifecycle / Distribution and AppTrust + Evidence (jf rbv2, jf evd). This was ALREADY the top deferred item before this cycle and has now survived two, so under the Phase 5.9 rule it is [CARRY-STALE] and must be fixed next cycle or explicitly moved to Out of scope. Step 4 currently presents build-info promotion as the promotion model with no forward pointer.",
         "Expert MAJOR deferred: virtual repository resolution ORDER and locals-first, default deployment repository, remote caching and missed-retrieval TTLs, exclude patterns as dependency-confusion mitigation. Example 1 tells the reader to build a virtual repo and explains none of it.",
-        "Expert MAJOR deferred: checksum-based storage and deduplication, DELETE not freeing space until garbage collection, the trash can, and built-in Cleanup Policies. Example 4 promises a dry-run cleanup script that does not exist. Pair with the AQL caveat that stat.downloaded is empty for never-downloaded artifacts, so the documented 'find unused artifacts' query misses exactly those.",
+        "Expert MAJOR deferred: checksum-based storage and deduplication, DELETE not freeing space until garbage collection, the trash can, and built-in Cleanup Policies. Example 4 promises a dry-run cleanup script that does not exist. Pair with the AQL caveat that stat.downloaded is empty for never-downloaded artifacts, so the documented 'find unused artifacts' query misses exactly those. [1.4.2: the skill now says that the query misses never-downloaded files, and warns about Docker, Maven, smart remote and Federated repositories.]",
         "Expert MAJOR deferred: Projects. --project is offered as a gate selector in Step 5 with no explanation of what a project key is.",
         "Expert MAJOR deferred: REST pagination. The clients now set timeouts and retry on 429, but they still do not walk pages; get_violations caps at the API's 100-per-page and reports it as a total.",
         "Expert MINOR deferred: Example 1 names 'jcenter-remote pointing to Maven Central'. JCenter shut down in 2021; rename to maven-remote.",
@@ -152,8 +152,17 @@
         "Expert MINOR deferred: SKILL.md inlines ~60 lines of the bundled artifactory_client.py class, which will drift from the file. Replace with a pointer.",
         "Expert MINOR deferred: `jf xr scan` in the Step 1 table and the cheatsheet is the deprecated v1-era alias; the current command is top-level `jf scan`.",
         "Process lesson: the researcher reported that the AI Catalog does not cover Anthropic and that no launch date is published. Both were WRONG: the press release the skill already cites names Anthropic and Nemotron and is dated 2025-09-09. Verify a reviewer's negative claim as carefully as a positive one.",
-        "Process lesson: the Expert reported that POST /api/v2/summary/artifact needs a `default/<repo>/<path>` prefix. The v2 OpenAPI example uses a bare `docker-local/nginx/latest/manifest.json`, so the script's format was already right and 'fixing' it would have broken it.",
+        "Process lesson: the Expert reported that POST /api/v2/summary/artifact needs a `default/<repo>/<path>` prefix. The v2 OpenAPI example uses a bare `docker-local/nginx/latest/manifest.json`, so the script's format was already right and 'fixing' it would have broken it. [Superseded in 1.4.2: the field description on the same page says the path must start with the Artifactory ID, so the client now adds default/. Not tested on a JFrog server.]",
         "Process lesson: the Israeli cloud-regions claim rested on a URL that now renders an empty shell. Retiring it in one bullet while a neighbouring bullet still asserted 'the in-country cloud regions above' produced a live self-contradiction that only the Judge caught. When you retire a claim, grep for every place that depends on it."
+      ]
+    },
+    {
+      "version": "1.4.2",
+      "date": "2026-12-23",
+      "lessons": [
+        "Correction release: fixes known errors in 1.4.1 (build gate, Docker addresses, cleanup query, upload path, promotion, token handling, pricing, regions and the two scripts). No new topics.",
+        "Tests ran against a local mock server only. The default/ prefix, promotion errors and path encoding still need a check on a JFrog instance.",
+        "A flag that adds information can switch off a gate: jf build-scan --vuln turns a missing Fail Build policy into exit 0. Read the source, not only the flag help."
       ]
     }
   ]

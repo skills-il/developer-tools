@@ -28,6 +28,9 @@ agent, so a flag would leak a platform-scoped JFrog token to every user on the h
 never indexed and scanned returns an empty result, which prints as "No vulnerabilities
 found" from any tool. Confirm the repository is under Xray's Indexed Resources and the
 artifact's scan status is complete before you treat an empty summary as clean.
+
+`summary` is not a CI gate: it exits 0 even when it lists Critical findings. It exits 1
+when Xray has no data for at least one of the paths, and names each of them.
 """
 
 import argparse
@@ -41,6 +44,22 @@ except ImportError:
     print("ERROR: requests library required. Install with: pip install requests",
           file=sys.stderr)
     sys.exit(1)
+
+
+class _TokenSession(requests.Session):
+    """A session that only ever sends the token it was given.
+
+    By default requests replaces the Authorization header with the credentials
+    of a ~/.netrc entry for the same host, on the first request and on redirects.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.auth = lambda request: request  # any auth object turns .netrc off
+
+    def rebuild_auth(self, prepared_request, response):
+        if self.should_strip_auth(response.request.url, prepared_request.url):
+            prepared_request.headers.pop("Authorization", None)
 
 
 class XrayClient:
@@ -57,7 +76,7 @@ class XrayClient:
         """
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
-        self.session = requests.Session()
+        self.session = _TokenSession()
         self.session.headers.update({
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
@@ -78,7 +97,7 @@ class XrayClient:
         # exactly the case where the server may have acted and only the
         # response failed. get_artifact_summary, get_scan_status and get_violations are routed
         # through it: all three are reads that happen to use POST.
-        self._read_session = requests.Session()
+        self._read_session = _TokenSession()
         # Snapshot, not a shared object: a future caller that refreshes the
         # token by mutating self.session.headers must update both sessions.
         self._read_session.headers.update(self.session.headers)
@@ -105,8 +124,10 @@ class XrayClient:
         This does not trigger a scan. See trigger_scan() for that.
 
         Args:
-            repo_paths: repo-relative artifact paths, in the form the Xray docs
-                use, for example "docker-local/nginx/latest/manifest.json".
+            repo_paths: artifact paths that start with the repository name, for
+                example "docker-local/nginx/latest/manifest.json". Xray expects
+                the Artifactory ID first ("default" on Xray 3.x), so "default/"
+                is added when it is missing.
 
         Returns:
             Vulnerability summary. An empty "artifacts" array means Xray has no
@@ -114,7 +135,8 @@ class XrayClient:
         """
         r = self._read_session.post(
             f"{self.base_url}/api/v2/summary/artifact",
-            json={"paths": repo_paths},
+            json={"paths": [p if p.startswith("default/") else f"default/{p}"
+                            for p in repo_paths]},
             timeout=self.timeout
         )
         r.raise_for_status()
@@ -266,7 +288,7 @@ class XrayClient:
 
         Args:
             watch_name: Filter by watch name
-            severity: Filter by severity (Critical, High, Medium, Low)
+            severity: Minimum severity (Critical, High, Medium, Low)
             limit: Maximum number of results
 
         Returns:
@@ -276,7 +298,7 @@ class XrayClient:
         if watch_name:
             filters["filters"] = {"watch_name": watch_name}
         if severity:
-            filters.setdefault("filters", {})["severity"] = severity
+            filters.setdefault("filters", {})["min_severity"] = severity
 
         r = self._read_session.post(
             f"{self.base_url}/api/v1/violations",
@@ -297,6 +319,7 @@ class XrayClient:
         Returns:
             Report generation response (includes report ID)
         """
+        levels = ["Critical", "High", "Medium", "Low"]
         r = self.session.post(
             f"{self.base_url}/api/v1/reports/vulnerabilities",
             json={
@@ -305,7 +328,7 @@ class XrayClient:
                     "repositories": [{"name": repo} for repo in repos]
                 },
                 "filters": {
-                    "severity": [severity_filter, "Critical"]
+                    "severities": levels[:levels.index(severity_filter) + 1]
                 }
             },
             timeout=self.timeout
@@ -341,10 +364,12 @@ def main():
     # Read an existing scan result. This does NOT scan.
     sc = subparsers.add_parser(
         "summary",
-        help="Read the security summary of an ALREADY-scanned artifact. Does not scan. "
+        help="Read the security summary of an ALREADY-scanned artifact. Does not scan, and "
+             "is not a CI gate: exits 0 even with Critical findings. "
              "An empty result means Xray has no data for that path, not that it is clean.")
     sc.add_argument("--path", required=True, nargs="+",
-                    help="Artifact path(s), e.g. docker-local/nginx/latest/manifest.json")
+                    help="Artifact path(s), e.g. docker-local/nginx/latest/manifest.json. "
+                         "default/ is added in front when it is missing")
 
     # Backwards-compatible alias for the old command name.
     sca = subparsers.add_parser("scan", help="Deprecated alias for `summary`. Does not scan.")
@@ -373,7 +398,8 @@ def main():
     cp = subparsers.add_parser("create-policy", help="Create security policy")
     cp.add_argument("--name", required=True, help="Policy name")
     cp.add_argument("--block-critical", action="store_true",
-                    help="Block downloads for critical CVEs")
+                    help="Block downloads for critical CVEs (artifacts that Xray has not "
+                         "scanned yet stay downloadable: Block Unscanned is left off)")
     cp.add_argument("--block-high", action="store_true",
                     help="Block downloads for high CVEs")
     cp.add_argument("--notify-medium", action="store_true",
@@ -393,7 +419,7 @@ def main():
     vl = subparsers.add_parser("violations", help="Search violations")
     vl.add_argument("--watch", help="Filter by watch name")
     vl.add_argument("--severity", choices=["Critical", "High", "Medium", "Low"],
-                    help="Filter by severity")
+                    help="Minimum severity")
     vl.add_argument("--limit", type=int, default=100, help="Max results")
 
     # Report
@@ -425,12 +451,17 @@ def main():
             if args.command == "scan":
                 print("NOTE: `scan` is a deprecated alias for `summary` and does not "
                       "trigger a scan. Use `trigger-scan` for that.", file=sys.stderr)
-            result = client.get_artifact_summary(args.path)
-            if not result.get("artifacts"):
-                print("Xray returned no scan data for that path. That is NOT the same "
-                      "as clean: check the repository is under Indexed Resources and "
-                      "run `scan-status` before treating this as a pass.", file=sys.stderr)
-            artifacts = result.get("artifacts", [])
+            # One request per path, so a path with no data cannot hide behind
+            # another path that has some.
+            artifacts, missing = [], []
+            for path in args.path:
+                result = client.get_artifact_summary([path])
+                for err in result.get("errors") or []:
+                    print(f"Xray error for {path}: {err.get('error', err)}", file=sys.stderr)
+                found = result.get("artifacts") or []
+                artifacts.extend(found)
+                if not found or result.get("errors"):
+                    missing.append(path)
             for artifact in artifacts:
                 general = artifact.get("general", {})
                 print(f"\nArtifact: {general.get('path', 'N/A')}")
@@ -445,6 +476,12 @@ def main():
                     print(f"  Vulnerabilities: {len(issues)}")
                     for sev, count in sorted(severity_counts.items()):
                         print(f"    {sev}: {count}")
+            for path in missing:
+                print(f"NO SCAN DATA: {path}. This is NOT the same as clean: check the "
+                      "repository is under Indexed Resources and run `scan-status`.",
+                      file=sys.stderr)
+            if missing:
+                sys.exit(1)
 
         elif args.command == "trigger-scan":
             print(json.dumps(client.trigger_scan(args.component_id), indent=2))

@@ -86,7 +86,8 @@
 
 ### Setup
 ```bash
-jf config add SERVER --url=URL --access-token=TOKEN --interactive=false
+# stdin keeps the token out of the process list and shell history
+printf '%s' "$JF_ACCESS_TOKEN" | jf config add SERVER --url=URL --access-token-stdin --interactive=false
 jf rt ping
 ```
 
@@ -95,7 +96,9 @@ jf rt ping
 jf rt upload "*.jar" repo-local/path/
 jf rt download "repo-local/path/*.jar" ./local/
 jf rt search "repo-local/path/"
-jf rt delete "repo-local/path/old-*.jar"
+# Review the dry run, then rerun without --dry-run; in CI there is no confirmation prompt.
+# In a Federated repository, a delete is replicated to the other members.
+jf rt delete "repo-local/path/old-*.jar" --dry-run
 ```
 
 ### Docker
@@ -110,7 +113,8 @@ jf docker scan server.jfrog.io/docker-local/image:tag
 jf rt build-collect-env BUILD_NAME BUILD_NUMBER
 jf rt upload "*.jar" repo/ --build-name=X --build-number=Y
 jf rt build-publish BUILD_NAME BUILD_NUMBER
-jf rt build-promote BUILD_NAME BUILD_NUMBER target-repo --status=released
+# Without --copy, promotion moves the artifacts out of the source repo
+jf rt build-promote BUILD_NAME BUILD_NUMBER target-repo --status=released --copy
 ```
 
 ### Security
@@ -163,7 +167,7 @@ items.find({
 | local | Store your artifacts | libs-release-local |
 | remote | Proxy external repos | maven-central-remote |
 | virtual | Aggregate repos | libs (combines local + remote) |
-| federated | Multi-site sync | libs-federated |
+| federated | Multi-site sync (deletes are replicated too) | libs-federated |
 
 ## Common Repository Layout
 

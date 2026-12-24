@@ -31,10 +31,12 @@ compatibility: Requires network access to JFrog instance (SaaS or self-hosted). 
 
 **Option A: JFrog CLI (recommended):**
 ```bash
-# Configure JFrog CLI with access token (recommended)
-jf config add my-server \
+# Configure JFrog CLI with an access token, read from the environment.
+# Do not use --access-token="...": it exposes the token in the process
+# list and in shell history.
+printf '%s' "$JF_ACCESS_TOKEN" | jf config add my-server \
   --url="https://acme.jfrog.io" \
-  --access-token="YOUR_ACCESS_TOKEN" \
+  --access-token-stdin \
   --interactive=false
 
 # Verify connection
@@ -72,6 +74,8 @@ Configure the OIDC integration once in JFrog (Administration > Identity and Acce
 
 **Option D: Python client:**
 ```python
+from urllib.parse import quote
+
 import requests
 
 class ArtifactoryClient:
@@ -84,6 +88,8 @@ class ArtifactoryClient:
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
         })
+        # Without this, a ~/.netrc entry for the host replaces the token
+        self.session.auth = lambda request: request
 
     def ping(self):
         """Health check."""
@@ -100,7 +106,7 @@ class ArtifactoryClient:
 
     def deploy_artifact(self, repo_key, path, file_path, properties=None):
         """Deploy (upload) an artifact to a repository."""
-        url = f"{self.base_url}/{repo_key}/{path}"
+        url = f"{self.base_url}/{repo_key}/{quote(path)}"
         if properties:
             prop_str = ";".join(f"{k}={v}" for k, v in properties.items())
             url += f";{prop_str}"
@@ -111,7 +117,8 @@ class ArtifactoryClient:
 
     def download_artifact(self, repo_key, path, dest_path):
         """Download an artifact from a repository."""
-        r = self.session.get(f"{self.base_url}/{repo_key}/{path}", stream=True)
+        r = self.session.get(f"{self.base_url}/{repo_key}/{quote(path)}", stream=True)
+        r.raise_for_status()  # otherwise an error page is saved as the artifact
         with open(dest_path, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
                 f.write(chunk)
@@ -132,8 +139,8 @@ class ArtifactoryClient:
         return r.json()
 
     def promote_build(self, build_name, build_number, target_repo,
-                      status="released", copy=False):
-        """Promote a build to a target repository."""
+                      status="released", copy=True):
+        """Promote a build. copy=False moves the artifacts out of the source repo."""
         r = self.session.post(
             f"{self.base_url}/api/build/promote/{build_name}/{build_number}",
             json={
@@ -150,12 +157,12 @@ class ArtifactoryClient:
 ```bash
 # Login to the Artifactory Docker registry.
 # The registry hostname depends on how the platform is reached:
-#   SaaS / subdomain method:      acme.jfrog.io/<repo-key>
-#   repository-path method:       <host>/artifactory/api/docker/<repo-key>
+#   repository path method:       acme.jfrog.io/<repo-key>, or <host>/<repo-key> self-hosted
+#   subdomain method:             acme-<repo-key>.jfrog.io, or <repo-key>.<host> self-hosted
 #   port method (self-hosted):    <host>:<port>
-# Only the first form is shown below. On self-hosted Artifactory WITHOUT a
-# reverse proxy configured for the subdomain method, the short form does not
-# resolve and you must use one of the other two.
+# Only the first form is shown below. Never put /artifactory in an image name.
+# Self-hosted WITHOUT a reverse proxy: use <ip>:8082/<repo-key> (not localhost).
+# It is HTTP only, so Docker must list it as an insecure registry.
 docker login acme.jfrog.io
 
 # Push image through Artifactory
@@ -166,7 +173,7 @@ docker push acme.jfrog.io/docker-local/myapp:1.0.0
 docker pull acme.jfrog.io/docker-remote/nginx:latest
 ```
 
-> **`jf config add` does not log the Docker daemon in.** It configures the JFrog CLI's own credential store. Under OIDC (Option C) there is no long-lived password to feed `docker login` at all, which is the point of OIDC. Three working routes: run `jf docker push/pull`, which proxies the daemon using the CLI's configuration; or export the exchanged access token and pipe it, `echo "$JF_ACCESS_TOKEN" | docker login acme.jfrog.io -u <username> --password-stdin`; or let `jfrog/setup-jfrog-cli` export the token into the job and use the same pipe. Never put the token in the `docker login -p` argument, which lands it in argv and in shell history.
+> **`jf config add` does not log the Docker daemon in.** It configures the JFrog CLI's own credential store. Under OIDC (Option C) there is no long-lived password to feed `docker login` at all, which is the point of OIDC. Three working routes: run `jf docker push/pull`, which proxies the daemon using the CLI's configuration (with a reference token, add a username in `jf config add`, or it fails with `username is empty`); or, if you hold an access token, pipe it: `echo "$JF_ACCESS_TOKEN" | docker login acme.jfrog.io -u <username> --password-stdin`; or, under OIDC, give the `jfrog/setup-jfrog-cli` step an `id` and pipe its `oidc-token` output the same way, with its `oidc-user` output as the username. The action does not set `JF_ACCESS_TOKEN` for you. Never put the token in the `docker login -p` argument, which lands it in argv and in shell history.
 
 **Using JFrog CLI for Docker (adds build info):**
 ```bash
@@ -187,14 +194,16 @@ jf docker pull acme.jfrog.io/docker-remote/nginx:latest \
 jf rt build-collect-env myapp-build 42
 
 # Upload artifacts with build info
-jf rt upload "target/*.jar" libs-release-local/com/acme/myapp/1.0.0/ \
+jf rt upload "target/*.jar" libs-staging-local/com/acme/myapp/1.0.0/ --flat \
   --build-name=myapp-build --build-number=42
 
 # Publish build info
 jf rt build-publish myapp-build 42
 
-# Promote build from staging to release
-jf rt build-promote myapp-build 42 libs-release-local \
+# Scan the published build, and promote it only if the scan passed (&&).
+# The scan needs an indexed build and a Fail Build policy that covers it (Step 5).
+jf build-scan myapp-build 42 --fail && \
+  jf rt build-promote myapp-build 42 libs-release-local \
   --status="released" --copy
 ```
 
@@ -220,7 +229,8 @@ jf docker scan acme.jfrog.io/docker-local/myapp:1.0.0
 jf audit --watches=prod-security-watch --fail=true   # exit code 3 when a Fail Build rule matches
 
 # Real CI gate on the BUILD you just published (this is the one most pipelines want)
-jf build-scan my-build 42 --fail --vuln
+# (do not add --vuln: with no Fail Build policy on the build it exits 0 instead of failing)
+jf build-scan myapp-build 42 --fail
 
 # --min-severity only filters what is DISPLAYED. Without --watches, --project or
 # --repo-path no policy violations are evaluated at all, so this gates nothing:
@@ -239,12 +249,11 @@ jf scan --format=cyclonedx --sbom "build/libs/*.jar" > sbom.cdx.json
 > 2. The watch exists but is not active, or its policy has no rule with `fail_build` set. `block_download` is a different action and does not fail a build.
 > 3. The watch's resources do not actually include the repo or build being scanned.
 > 4. An ignore rule or waiver already suppresses the violation.
-> 5. `--format=cyclonedx` is set: the CLI's own flag help warns that the CycloneDX format carries vulnerabilities, not violations, so policy context is lost.
-> 6. `--vuln` is set, which reports all vulnerabilities regardless of policy.
-> 7. SAST, IaC and contextual analysis are JFrog Advanced Security entitlements, so a structurally correct gate can still be scanning less than you assume.
-> 8. Exit code 3 is swallowed by `continue-on-error`, `|| true`, or a pipe. Check that the step actually fails.
+> 5. `--vuln` is set on `jf build-scan`: when no Fail Build policy covers the build, the CLI drops that error and exits 0.
+> 6. SAST, IaC and contextual analysis are JFrog Advanced Security entitlements, so a structurally correct gate can still be scanning less than you assume.
+> 7. Exit code 3 is swallowed by `continue-on-error`, `|| true`, or a pipe. Check that the step actually fails.
 >
-> **Xray indexing is a prerequisite, not a troubleshooting step.** On a new repository Xray indexes nothing until you add it under Indexed Resources, and only supported package types are indexed at all. Verify the repo is indexed AND that the specific artifact has been scanned (`POST /xray/api/v1/artifact/status`, or `scan-status` in the bundled `xray_client.py`) before you treat an empty result as clean. Note the asymmetry: `jf audit` needs no indexing because it reads your manifests, while `jf docker scan`, `jf build-scan`, watches and the summary API all do.
+> **Xray indexing is a prerequisite, not a troubleshooting step.** On a new repository Xray indexes nothing until you add it under Indexed Resources, and only supported package types are indexed at all. Verify the repo is indexed AND that the specific artifact has been scanned (`POST /xray/api/v1/artifact/status`, or `scan-status` in the bundled `xray_client.py`) before you treat an empty result as clean. `jf build-scan` also needs the build itself added to the indexed builds in Xray; if Xray answers that the build is not selected for indexing, the command fails with an error. Note the asymmetry: `jf audit` and `jf docker scan` need no indexing because they scan your manifests or a local image, while `jf build-scan`, watches and the summary API do.
 > CycloneDX is the only SBOM format JFrog CLI emits. There is no `jf scan --format=spdx`; the CLI rejects it, and its own help for the enrich command says "Input must be CycloneDX JSON; SPDX or other formats are not accepted." SPDX comes only from the Xray UI (Scans List, then More Options, then Export Scan Data) or from `POST /xray/api/v2/component/exportDetails` with `"spdx": true` **plus** `"spdx_format"` (`json` or `tag-value`), which is required whenever `spdx` is selected; the call returns 400 if you send no content selector at all.
 > `jf docker scan` accepts the SAME `--format` values as `jf scan` (table, json, simple-json, sarif, cyclonedx) because both commands share one flag definition, so you can emit an image SBOM directly from `jf docker scan --format=cyclonedx`.
 > `--sbom` is a BOOLEAN display toggle, not an input selector: it makes the output list every SBOM component rather than only the affected ones, and it is ignored unless `--format` is `table` or `cyclonedx`. The scan target is still the positional path argument.
@@ -260,7 +269,7 @@ CBOM here means **Cryptography** Bill of Materials, not a secrets report. With J
     JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
     JF_GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
-Frogbot scans PRs and comments on findings, and can open fix PRs. Frogbot itself is open source and free to run, but the scanners are not uniform: SCA needs a JFrog Platform connection, while SAST, IaC and contextual analysis are JFrog Advanced Security features. Confirm which of them your subscription actually entitles you to before promising a PR gate. It is still a good first step for an Israeli OSS project. Pin `@v3`: V3 scans statically without executing your package managers, so it still returns results when the build fails, and it auto-detects nested and multi-package repos. V2 is in sunset mode (critical bug and security fixes only, no new features).
+Frogbot scans PRs and comments on findings, and can open fix PRs. Frogbot itself is open source, but the scanners are not uniform: SCA needs a JFrog Platform connection, while SAST, IaC and contextual analysis are JFrog Advanced Security features. Confirm which of them your subscription actually entitles you to before promising a PR gate. It is still a good first step for an Israeli OSS project. Pin `@v3`: V3 scans statically without executing your package managers, so it still returns results when the build fails, and it auto-detects nested and multi-package repos. V2 is in sunset mode (critical bug and security fixes only, no new features).
 
 ### Step 5b: AI / ML Model Management (JFrog ML + AI Catalog)
 
@@ -274,14 +283,14 @@ JFrog ML (March 2025, from the Qwak acquisition) and the AI Catalog (September 2
 jf rt upload "model.onnx" ml-local/myapp/v1.0.0/ \
   --build-name=ml-build --build-number=42
 
-# Scan model files for embedded code-execution payloads (needs JFrog Advanced Security)
+# Scan model files for embedded code-execution payloads
 jf malicious-scan --working-dirs=./models
 
 # Binary-scan a model artifact you already have on disk
 jf scan ./model.onnx --format=sarif
 ```
 
-> Model scanning is not the Docker path. `jf docker scan` resolves images through the local Docker daemon, so pointing it at an ML repository path fails. `jf malicious-scan` (beta) targets the pickle-deserialization attack class that container scanning does not cover.
+> Model scanning is not the Docker path. `jf docker scan` resolves images through the local Docker daemon, so pointing it at an ML repository path fails. `jf malicious-scan` (beta) targets the pickle-deserialization attack class that container scanning does not cover. JFrog's own sources differ on the license it needs: the command help that `jf` shows to AI agents says JFrog Advanced Security, while the docs page says JFrog AI Catalog. Confirm with JFrog.
 
 The **AI Catalog** lets central platform teams curate access to OpenAI, Anthropic, NVIDIA NIM (including Nemotron open-weight models), and Hugging Face models behind one governance layer: scanning, lineage, model cards, and one-click deployment.
 
@@ -306,10 +315,11 @@ items.find({
     "repo": {"$match": "libs-*-local"}
 }).sort({"$desc": ["size"]})
 
-// Find unused artifacts (not downloaded in 90 days)
+// Find unused files in a generic repository (not downloaded in 90 days).
+// Misses files that were never downloaded: their download fields are null, not 0
 items.find({
     "stat.downloaded": {"$before": "90d"},
-    "repo": "libs-release-local"
+    "repo": "generic-local"
 })
 
 // Find artifacts by property
@@ -318,6 +328,10 @@ items.find({
     "@build.number": "42"
 })
 ```
+
+> **Do not delete straight from the unused-files query on Docker or Maven repositories.** It checks one file at a time, and one image or Maven version is made of several files, so part of a version in daily use can look unused. For Maven, decide per whole version folder. For Docker, do not use this query to choose what to delete.
+>
+> **On any repository, the query can miss downloads made elsewhere.** Downloads through another Artifactory's smart remote repository are in `stat.remote_downloaded`, and only if Report Statistics is on there. In a Federated repository, a delete is replicated to the other members, so check downloads on every member first.
 
 ## Examples
 
@@ -331,17 +345,17 @@ Result: Configure Docker virtual repository, set up docker login in CI, push ima
 
 ### Example 3: Security Gate
 User says: "Block deployment of artifacts with critical CVEs"
-Result: Create Xray security policy blocking critical CVEs, create watch on production repositories, configure fail_build action for CI integration, set up violation notifications.
+Result: Create Xray security policy blocking critical CVEs, index the production repositories and create a watch on them, add a Fail Build rule for CI in the JFrog UI or REST API (the bundled `create-policy` cannot set it), set up violation notifications. Two gaps to close: a new watch does not cover artifacts already in the repository until you run Apply on Existing Content, and artifacts Xray has not scanned are blocked only when the policy has Block Unscanned enabled (the bundled `create-policy` leaves it off).
 
 ### Example 4: Storage Cleanup
 User says: "Clean up old artifacts to free Artifactory storage"
-Result: Use AQL to find artifacts not downloaded in 90+ days, identify snapshot artifacts older than 30 days, create cleanup script with dry-run mode, schedule regular cleanup.
+Result: In generic repositories, use AQL to find files not downloaded in 90+ days. In Maven repositories, decide per whole version folder, for example snapshot versions older than 30 days. Do not pick Docker images from this per-file query (see the warnings in Step 6). Create cleanup script with dry-run mode, review its list, then schedule regular cleanup.
 
 ## Bundled Resources
 
 ### Scripts
-- `scripts/artifactory_client.py`: JFrog Artifactory REST API client covering health checks, repository listing and creation, artifact upload / download / delete, AQL search, property management, build info retrieval, and build promotion. Reads the token from `JFROG_ACCESS_TOKEN` only, never from argv. Promotion copies by default; `--move` is opt-in. Requires `requests` (`pip3 install requests`). Run: `python3 scripts/artifactory_client.py --help`
-- `scripts/xray_client.py`: JFrog Xray REST API client. `summary` READS an existing scan result and does not scan; `trigger-scan` starts one and takes a component ID (`docker://image:tag`), not a repo path; `scan-status` tells "scanned and clean" apart from "never scanned", which an empty summary cannot. Also covers policy and watch management, violation search and report generation. Reads the token from `JFROG_ACCESS_TOKEN` only, never from argv. Requires `requests` (`pip3 install requests`). Run: `python3 scripts/xray_client.py --help`
+- `scripts/artifactory_client.py`: JFrog Artifactory REST API client covering health checks, repository listing and creation, artifact upload / download / delete, AQL search, property management, build info retrieval, and build promotion. Reads the token from `JFROG_ACCESS_TOKEN` only, never from argv. Promotion copies by default; `--move` is opt-in. `promote` exits 1 when the reply lists errors, even on HTTP 200. Pass file paths raw, exactly as Artifactory shows them and without `%20`: the client encodes `%`, `#` and `?` itself. Requires `requests` (`pip3 install requests`). Run: `python3 scripts/artifactory_client.py --help`
+- `scripts/xray_client.py`: JFrog Xray REST API client. `summary` READS an existing scan result and does not scan. It exits 0 even when it lists Critical findings, so it is not a CI gate; when Xray has no data for a path, it names that path and exits 1. `trigger-scan` starts one and takes a component ID (`docker://image:tag`), not a repo path; `scan-status` tells "scanned and clean" apart from "never scanned", which an empty summary cannot. Also covers policy and watch management, violation search and report generation. Reads the token from `JFROG_ACCESS_TOKEN` only, never from argv. Requires `requests` (`pip3 install requests`). Run: `python3 scripts/xray_client.py --help`
 
 ### References
 - `references/domain-checklist.md`: The coverage contract for this skill, including a dated record of what it deliberately does not cover yet and why. Read it before assuming a topic is handled.
@@ -353,9 +367,9 @@ Result: Use AQL to find artifacts not downloaded in 90+ days, identify snapshot 
 - **The legacy Hugging Face migration deadline passed in June 2026.** Any Hugging Face repository still on the legacy layout, which is every one created before Artifactory 7.111.1 made the new layout the default, that has not been moved to the "Machine Learning" layout is now running unsupported, and full functionality is no longer guaranteed. Treat an unmigrated repo as an incident, not a backlog item. Migration is effectively one-way (the `restore_layout` API deletes packages added after the upgrade), federated repos cannot mix layouts, and Hugging Face Hub rate limits spike during cache-warming, so plan the cutover rather than running it ad hoc.
 - **API keys reached end of life Q4 2024.** Legacy keys still work on older instances but new keys cannot be generated. Migrate any `X-JFrog-Art-Api` usage to access tokens or reference tokens (both sent as `Authorization: Bearer ...`).
 - **OIDC is now the JFrog-recommended GitHub Actions auth method.** Requires JFrog CLI 2.75.0+ and the workflow needs `permissions: id-token: write`. Long-lived access tokens stored in GitHub secrets are still supported but discouraged for new pipelines.
-- **In-country JFrog Cloud regions: ask, do not assume.** JFrog no longer publishes a public cloud-region list. The page this skill previously cited now renders empty, `jfrog.com/cloud-service-providers-and-regions/` returns 404, and the hosting-models region page 301s to a self-managed architecture page with no regions on it (all three re-checked 2026-09-02). We therefore cannot confirm from any official source which, if any, Israeli regions JFrog SaaS offers. **Do not tell an Israeli buyer that data residency is available on JFrog SaaS without confirming it with JFrog directly.** The structural point still holds and is worth raising in procurement: the region is fixed when the subscription is created and cannot be changed later without a migration, so settle residency before onboarding rather than after.
-- **Cloud tier pricing transparency varies.** JFrog publishes Pro at about $150/month and Enterprise X at about $950/month for SaaS, with Enterprise+ on quote. Self-managed pricing is not published at all; the figures that circulate for it come from third-party trackers we could not verify, so do not quote one. Israeli buyers should get current pricing directly from JFrog Israel before architecting.
-- **JFrog is an Israeli company**, founded and headquartered in Netanya (NASDAQ: FROG) with a substantial R&D presence in Israel. For an Israeli team that means local-timezone enterprise support, a local sales and solution-architect org, and Hebrew-speaking SEs. That is a genuine procurement argument on its own. It does NOT extend to data residency: see the region bullet above, which we could not confirm from any official source.
+- **In-country JFrog Cloud regions: ask, do not assume.** JFrog's public regions API (`GET https://my.jfrog.com/api/jmis/v1/regions`) lists AWS Tel Aviv and Azure Israel Central (checked 2026-12-23). **A listed region is not a data-residency commitment: confirm it with JFrog for your subscription before promising it to an Israeli buyer.** The structural point still holds and is worth raising in procurement: the region is fixed when the subscription is created and cannot be changed later without a migration, so settle residency before onboarding rather than after.
+- **Cloud tier pricing transparency varies.** For SaaS, JFrog's price list shows Pro at $150/month (with a limited-time offer of $50/month shown on 2026-12-23) and Enterprise X from $950/month, with Enterprise+ on quote. For self-managed, it shows Pro X from $27,000/year and Enterprise X from $51,000/year (checked 2026-12-23). Israeli buyers should get current pricing directly from JFrog Israel before architecting.
+- **JFrog has offices in Netanya and Tel Aviv.** Ask which support hours and Hebrew-speaking contacts your subscription includes. Local offices say nothing about where data is stored: see the region bullet above.
 - **A license violation is not always your policy talking.** Before treating one as a real blocker, check which policy the watch actually inherited: a permissive internal policy can still surface violations from a banned-license list that came in with a parent template you did not author. We have not verified how Xray models license identity internally, so read the policy rather than assuming the mechanism.
 
 ## Reference Links
@@ -370,10 +384,10 @@ Result: Use AQL to find artifacts not downloaded in 90+ days, identify snapshot 
 | JFrog AI Catalog | https://jfrog.com/press-room/jfrog-launches-ai-catalog-to-secure-and-govern-ai-model-delivery/ | Governance for OpenAI, Anthropic, NVIDIA NIM, Hugging Face |
 | Machine Learning Repositories | https://jfrog.com/help/r/jfrog-artifactory-documentation/log-hugging-face-models | New ML repo layout, June 2026 HF migration |
 | JFrog Curation | https://jfrog.com/curation/ | OSS package vetting, Compliant Version Selection, and MCP tools for Curation waiver management |
-| Frogbot | https://github.com/jfrog/frogbot | Free PR-scanning bot, SCA + SAST + IaC. V3 is current, V2 is sunset |
+| Frogbot | https://github.com/jfrog/frogbot | PR-scanning bot, SCA + SAST + IaC. V3 is current, V2 is sunset |
 | OIDC + GitHub Actions | https://jfrog.com/help/r/jfrog-platform-administration-documentation/configure-jfrog-platform-oidc-integration-with-github-actions | Recommended auth for CI, requires CLI 2.75.0+ |
 | Pipelines End of Life | https://docs.jfrog.com/releases/docs/pipeline-deprecation-end-of-life | May 1 2026 EOL, migration guidance |
-| JFrog Cloud hosting models | https://docs.jfrog.com/installation/docs/system-architecture | Hosting model overview. Note: the former public region list is no longer published, so confirm region availability with JFrog directly |
+| JFrog Cloud hosting models | https://docs.jfrog.com/installation/docs/system-architecture | Hosting model overview. The region list is at https://my.jfrog.com/api/jmis/v1/regions |
 | Xray SBOM Export API | https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi | POST /xray/api/v2/component/exportDetails, the only programmatic SPDX path |
 
 ## Troubleshooting
@@ -388,4 +402,4 @@ Solution: Retry the push. If persistent, check Artifactory storage backend healt
 
 ### Error: "Xray scan shows no results"
 Cause: Xray indexing not enabled for the repository, or index not yet complete
-Solution: Verify Xray is configured to index the target repository (Administration then Xray then Indexed Resources). New repositories need to be explicitly added. Initial indexing of large repositories may take hours.
+Solution: Verify Xray is configured to index the target repository (Administration then Xray then Indexed Resources). New repositories need to be explicitly added, and so do builds that you scan with `jf build-scan`. Initial indexing of large repositories may take hours.

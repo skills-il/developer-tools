@@ -29,7 +29,7 @@ deliberate record of what is missing, not an oversight.
 | Access tokens, reference tokens, and the API-key end of life | Covered | Step 2, api-reference.md |
 | OIDC with GitHub Actions, and why it does not authenticate the Docker daemon | Covered | Step 2 Option C, Step 3 |
 | Xray scanning commands and their differences (audit vs docker scan vs build-scan) | Covered | Step 5 |
-| What makes a CI gate real, and the eight ways one silently becomes a no-op | Covered | Step 5 |
+| What makes a CI gate real, and the seven ways one silently becomes a no-op | Covered | Step 5 |
 | Xray indexing as a gate prerequisite | Covered | Step 5, Troubleshooting |
 | Watch and policy modelling (policy, rule, priority, fail_build vs block_download) | Partially covered | Step 5, scripts/xray_client.py |
 | SBOM formats: CycloneDX from the CLI, SPDX only from the UI or exportDetails | Covered | Step 5 |
@@ -50,9 +50,9 @@ deliberate record of what is missing, not an oversight.
 
 | Topic | Status | Where |
 |-------|--------|-------|
-| JFrog as an Israeli vendor: local support, sales, SEs | Covered | Gotchas |
+| JFrog's offices in Israel | Covered. Local support terms are a question for JFrog, not a claim | Gotchas |
 | SaaS pricing tiers that JFrog publishes | Covered | Gotchas |
-| Data residency and in-country cloud regions | Covered as UNVERIFIABLE | Gotchas. JFrog no longer publishes a region list; the skill says so and tells the reader to confirm with JFrog rather than asserting availability |
+| Data residency and in-country cloud regions | Covered | Gotchas. Cites the public regions API and tells the reader to confirm with JFrog before promising residency |
 | Pipelines end of life and its effect on Israeli teams still on it | Covered | Gotchas |
 
 ## Not covered (carried, with rationale)

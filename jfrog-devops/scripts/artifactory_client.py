@@ -44,6 +44,31 @@ except ImportError:
     sys.exit(1)
 
 
+def url_path(path: str) -> str:
+    """Encode %, # and ? so the request reaches the file with exactly this name.
+
+    Pass the raw path as Artifactory shows it. An already encoded path is encoded
+    again and will not match, so pass "a b.jar", not "a%20b.jar".
+    """
+    return path.replace("%", "%25").replace("#", "%23").replace("?", "%3F")
+
+
+class _TokenSession(requests.Session):
+    """A session that only ever sends the token it was given.
+
+    By default requests replaces the Authorization header with the credentials
+    of a ~/.netrc entry for the same host, on the first request and on redirects.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.auth = lambda request: request  # any auth object turns .netrc off
+
+    def rebuild_auth(self, prepared_request, response):
+        if self.should_strip_auth(response.request.url, prepared_request.url):
+            prepared_request.headers.pop("Authorization", None)
+
+
 class ArtifactoryClient:
     """Client for JFrog Artifactory REST API."""
 
@@ -58,7 +83,7 @@ class ArtifactoryClient:
         """
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
-        self.session = requests.Session()
+        self.session = _TokenSession()
         self.session.headers.update({
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
@@ -79,7 +104,7 @@ class ArtifactoryClient:
         # processed, so repeating it is safe, whereas a 5xx on a POST is
         # exactly the case where the server may have acted and only the
         # response failed. Only search_aql is routed through it.
-        self._read_session = requests.Session()
+        self._read_session = _TokenSession()
         # Snapshot, not a shared object: a future caller that refreshes the
         # token by mutating self.session.headers must update both sessions.
         self._read_session.headers.update(self.session.headers)
@@ -185,7 +210,7 @@ class ArtifactoryClient:
         Returns:
             Upload response
         """
-        url = f"{self.base_url}/{repo_key}/{path}"
+        url = f"{self.base_url}/{repo_key}/{url_path(path)}"
         if properties:
             prop_str = ";".join(f"{k}={v}" for k, v in properties.items())
             url += f";{prop_str}"
@@ -210,7 +235,7 @@ class ArtifactoryClient:
         Returns:
             Destination path
         """
-        r = self.session.get(f"{self.base_url}/{repo_key}/{path}", stream=True, timeout=self.timeout)
+        r = self.session.get(f"{self.base_url}/{repo_key}/{url_path(path)}", stream=True, timeout=self.timeout)
         r.raise_for_status()
         with open(dest_path, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
@@ -227,7 +252,7 @@ class ArtifactoryClient:
         Returns:
             True if deleted
         """
-        r = self.session.delete(f"{self.base_url}/{repo_key}/{path}", timeout=self.timeout)
+        r = self.session.delete(f"{self.base_url}/{repo_key}/{url_path(path)}", timeout=self.timeout)
         r.raise_for_status()
         return True
 
@@ -277,7 +302,7 @@ class ArtifactoryClient:
             Properties dictionary
         """
         r = self.session.get(
-            f"{self.base_url}/api/storage/{repo_key}/{path}?properties",
+            f"{self.base_url}/api/storage/{repo_key}/{url_path(path)}?properties",
             timeout=self.timeout
         )
         r.raise_for_status()
@@ -297,7 +322,7 @@ class ArtifactoryClient:
         """
         prop_str = ";".join(f"{k}={v}" for k, v in properties.items())
         r = self.session.put(
-            f"{self.base_url}/api/storage/{repo_key}/{path}?properties={prop_str}",
+            f"{self.base_url}/api/storage/{repo_key}/{url_path(path)}?properties={prop_str}",
             timeout=self.timeout
         )
         r.raise_for_status()
@@ -353,7 +378,8 @@ class ArtifactoryClient:
                 the promotion target is ambiguous.
 
         Returns:
-            Promotion response
+            Promotion response. Artifactory can answer 200 and still list errors
+            in "messages", so check them before treating the build as promoted.
         """
         payload = {
             "status": status,
@@ -401,13 +427,15 @@ def main():
     # Upload
     up = subparsers.add_parser("upload", help="Upload artifact")
     up.add_argument("--repo", required=True, help="Repository key")
-    up.add_argument("--path", required=True, help="Path in repository")
+    up.add_argument("--path", required=True,
+                    help="Path in repository, as Artifactory shows it (not URL-encoded)")
     up.add_argument("--file", required=True, help="Local file to upload")
 
     # Download
     dl = subparsers.add_parser("download", help="Download artifact")
     dl.add_argument("--repo", required=True, help="Repository key")
-    dl.add_argument("--path", required=True, help="Path in repository")
+    dl.add_argument("--path", required=True,
+                    help="Path in repository, as Artifactory shows it (not URL-encoded)")
     dl.add_argument("--output", required=True, help="Local output path")
 
     # Search
@@ -501,8 +529,16 @@ def main():
                 status=args.status, copy=not args.move,
                 source_repo=args.source_repo
             )
-            print(f"Promoted: {args.name}/{args.number} -> {args.target_repo}")
+            errors = [m for m in result.get("messages") or []
+                      if str(m.get("level", "")).lower() == "error"]
+            if not errors:
+                print(f"Promoted: {args.name}/{args.number} -> {args.target_repo}")
             print(json.dumps(result, indent=2))
+            if errors:
+                print(f"ERROR: the promotion reply lists {len(errors)} error(s). Check "
+                      f"{args.target_repo} before you treat the build as promoted.",
+                      file=sys.stderr)
+                sys.exit(1)
 
         else:
             parser.print_help()

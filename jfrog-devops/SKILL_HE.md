@@ -23,10 +23,12 @@
 
 **אפשרות א: JFrog CLI (מומלץ):**
 ```bash
-# Configure JFrog CLI with access token (recommended)
-jf config add my-server \
+# Configure JFrog CLI with an access token, read from the environment.
+# Do not use --access-token="...": it exposes the token in the process
+# list and in shell history.
+printf '%s' "$JF_ACCESS_TOKEN" | jf config add my-server \
   --url="https://acme.jfrog.io" \
-  --access-token="YOUR_ACCESS_TOKEN" \
+  --access-token-stdin \
   --interactive=false
 
 # Verify connection
@@ -64,6 +66,8 @@ curl -H "Authorization: Bearer $JF_REFERENCE_TOKEN" \
 
 **אפשרות ד: לקוח Python:**
 ```python
+from urllib.parse import quote
+
 import requests
 
 class ArtifactoryClient:
@@ -76,6 +80,8 @@ class ArtifactoryClient:
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
         })
+        # Without this, a ~/.netrc entry for the host replaces the token
+        self.session.auth = lambda request: request
 
     def ping(self):
         """Health check."""
@@ -92,7 +98,7 @@ class ArtifactoryClient:
 
     def deploy_artifact(self, repo_key, path, file_path, properties=None):
         """Deploy (upload) an artifact to a repository."""
-        url = f"{self.base_url}/{repo_key}/{path}"
+        url = f"{self.base_url}/{repo_key}/{quote(path)}"
         if properties:
             prop_str = ";".join(f"{k}={v}" for k, v in properties.items())
             url += f";{prop_str}"
@@ -103,7 +109,8 @@ class ArtifactoryClient:
 
     def download_artifact(self, repo_key, path, dest_path):
         """Download an artifact from a repository."""
-        r = self.session.get(f"{self.base_url}/{repo_key}/{path}", stream=True)
+        r = self.session.get(f"{self.base_url}/{repo_key}/{quote(path)}", stream=True)
+        r.raise_for_status()  # otherwise an error page is saved as the artifact
         with open(dest_path, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
                 f.write(chunk)
@@ -124,8 +131,8 @@ class ArtifactoryClient:
         return r.json()
 
     def promote_build(self, build_name, build_number, target_repo,
-                      status="released", copy=False):
-        """Promote a build to a target repository."""
+                      status="released", copy=True):
+        """Promote a build. copy=False moves the artifacts out of the source repo."""
         r = self.session.post(
             f"{self.base_url}/api/build/promote/{build_name}/{build_number}",
             json={
@@ -142,11 +149,12 @@ class ArtifactoryClient:
 ```bash
 # התחברות ל-Docker registry של Artifactory.
 # שם המארח של ה-registry תלוי בדרך שבה מגיעים לפלטפורמה:
-#   SaaS / שיטת subdomain:        acme.jfrog.io/<repo-key>
-#   שיטת repository-path:         <host>/artifactory/api/docker/<repo-key>
+#   שיטת repository path:         acme.jfrog.io/<repo-key>, או <host>/<repo-key> ב-self-hosted
+#   שיטת subdomain:               acme-<repo-key>.jfrog.io, או <repo-key>.<host> ב-self-hosted
 #   שיטת port (self-hosted):      <host>:<port>
-# למטה מוצגת רק הצורה הראשונה. ב-Artifactory self-hosted בלי reverse proxy
-# שמוגדר לשיטת ה-subdomain, הצורה הקצרה לא נפתרת וצריך אחת מהשתיים האחרות.
+# למטה מוצגת רק הצורה הראשונה. לעולם אל תכניסו /artifactory לשם של image.
+# ב-self-hosted בלי reverse proxy: השתמשו ב-<ip>:8082/<repo-key> (לא localhost).
+# זה HTTP בלבד, ולכן צריך להגדיר אותו ב-Docker כ-insecure registry.
 docker login acme.jfrog.io
 
 # Push image through Artifactory
@@ -157,7 +165,7 @@ docker push acme.jfrog.io/docker-local/myapp:1.0.0
 docker pull acme.jfrog.io/docker-remote/nginx:latest
 ```
 
-> **הפקודה `jf config add` לא מחברת את ה-Docker daemon.** היא מגדירה את מאגר הפרטים של JFrog CLI עצמו. תחת OIDC (אפשרות ג) אין בכלל סיסמה ארוכת טווח להזין ל-`docker login`, וזו בדיוק המטרה של OIDC. שלושה מסלולים עובדים: הריצו `jf docker push/pull`, שמתווך ל-daemon דרך ההגדרות של ה-CLI; או ייצאו את ה-access token שהוחלף והזרימו אותו, `echo "$JF_ACCESS_TOKEN" | docker login acme.jfrog.io -u <username> --password-stdin`; או תנו ל-`jfrog/setup-jfrog-cli` לייצא את הטוקן ל-job והשתמשו באותה הזרמה. לעולם אל תשימו את הטוקן בארגומנט `docker login -p`, ששם אותו ב-argv ובהיסטוריית ה-shell.
+> **הפקודה `jf config add` לא מחברת את ה-Docker daemon.** היא מגדירה את מאגר הפרטים של JFrog CLI עצמו. תחת OIDC (אפשרות ג) אין בכלל סיסמה ארוכת טווח להזין ל-`docker login`, וזו בדיוק המטרה של OIDC. שלושה מסלולים עובדים: הריצו `jf docker push/pull`, שמתווך ל-daemon דרך ההגדרות של ה-CLI (עם reference token הוסיפו שם משתמש ב-`jf config add`, אחרת הפקודה נכשלת עם `username is empty`); או, אם יש לכם access token, הזרימו אותו: `echo "$JF_ACCESS_TOKEN" | docker login acme.jfrog.io -u <username> --password-stdin`; או, תחת OIDC, תנו `id` לשלב של `jfrog/setup-jfrog-cli` והזרימו באותה דרך את הפלט `oidc-token` שלו, עם הפלט `oidc-user` בתור שם המשתמש. ה-action לא מגדיר בשבילכם את `JF_ACCESS_TOKEN`. לעולם אל תשימו את הטוקן בארגומנט `docker login -p`, ששם אותו ב-argv ובהיסטוריית ה-shell.
 
 **שימוש ב-JFrog CLI עבור Docker (מוסיף מידע build):**
 ```bash
@@ -178,14 +186,16 @@ jf docker pull acme.jfrog.io/docker-remote/nginx:latest \
 jf rt build-collect-env myapp-build 42
 
 # Upload artifacts with build info
-jf rt upload "target/*.jar" libs-release-local/com/acme/myapp/1.0.0/ \
+jf rt upload "target/*.jar" libs-staging-local/com/acme/myapp/1.0.0/ --flat \
   --build-name=myapp-build --build-number=42
 
 # Publish build info
 jf rt build-publish myapp-build 42
 
-# Promote build from staging to release
-jf rt build-promote myapp-build 42 libs-release-local \
+# Scan the published build, and promote it only if the scan passed (&&).
+# The scan needs an indexed build and a Fail Build policy that covers it (Step 5).
+jf build-scan myapp-build 42 --fail && \
+  jf rt build-promote myapp-build 42 libs-release-local \
   --status="released" --copy
 ```
 
@@ -210,7 +220,8 @@ jf docker scan acme.jfrog.io/docker-local/myapp:1.0.0
 jf audit --watches=prod-security-watch --fail=true   # exit code 3 when a Fail Build rule matches
 
 # Real CI gate on the BUILD you just published (what most pipelines actually want)
-jf build-scan my-build 42 --fail --vuln
+# (do not add --vuln: with no Fail Build policy on the build it exits 0 instead of failing)
+jf build-scan myapp-build 42 --fail
 
 # --min-severity only filters what is DISPLAYED. Without --watches, --project or
 # --repo-path no policy violations are evaluated at all, so this gates nothing:
@@ -229,12 +240,11 @@ jf scan --format=cyclonedx --sbom "build/libs/*.jar" > sbom.cdx.json
 > 2. ה-watch קיים אבל לא פעיל, או שלמדיניות שלו אין כלל עם `fail_build`. הפעולה `block_download` היא פעולה אחרת ולא מפילה בניה.
 > 3. משאבי ה-watch לא כוללים בפועל את ה-repo או ה-build שנסרק.
 > 4. כלל ignore או waiver כבר מדכא את ההפרה.
-> 5. הוגדר `--format=cyclonedx`: ה-help של הדגל מזהיר שפורמט CycloneDX נושא פגיעויות ולא הפרות, אז ההקשר של המדיניות הולך לאיבוד.
-> 6. הוגדר `--vuln`, שמדווח על כל הפגיעויות בלי קשר למדיניות.
-> 7. הסורקים SAST, IaC וניתוח קונטקסטואלי הם זכאויות של JFrog Advanced Security, אז שער נכון מבנית עדיין עלול לסרוק פחות ממה שאתם מניחים.
-> 8. קוד יציאה 3 נבלע על ידי `continue-on-error`, `|| true` או pipe. ודאו שהשלב באמת נכשל.
+> 5. הוגדר `--vuln` בפקודה `jf build-scan`: כשאין מדיניות Fail Build שחלה על ה-build, ה-CLI מתעלם מהשגיאה ומסיים עם קוד יציאה 0.
+> 6. הסורקים SAST, IaC וניתוח קונטקסטואלי הם זכאויות של JFrog Advanced Security, אז שער נכון מבנית עדיין עלול לסרוק פחות ממה שאתם מניחים.
+> 7. קוד יציאה 3 נבלע על ידי `continue-on-error`, `|| true` או pipe. ודאו שהשלב באמת נכשל.
 >
-> **אינדוקס ב-Xray הוא תנאי מקדים, לא שלב פתרון בעיות.** ברפוזיטורי חדש Xray לא מאנדקס כלום עד שמוסיפים אותו תחת Indexed Resources, ורק סוגי חבילות נתמכים נכנסים לאינדקס בכלל. ודאו שה-repo מאונדקס **וגם** שה-artifact הספציפי נסרק (`POST /xray/api/v1/artifact/status`, או הפקודה `scan-status` בסקריפט `xray_client.py` המצורף) לפני שאתם מתייחסים לתוצאה ריקה כאל נקי. שימו לב לאסימטריה: `jf audit` לא צריך אינדוקס כי הוא קורא את ה-manifests שלכם, ואילו `jf docker scan`, `jf build-scan`, watches ו-API הסיכום כן צריכים.
+> **אינדוקס ב-Xray הוא תנאי מקדים, לא שלב פתרון בעיות.** ברפוזיטורי חדש Xray לא מאנדקס כלום עד שמוסיפים אותו תחת Indexed Resources, ורק סוגי חבילות נתמכים נכנסים לאינדקס בכלל. ודאו שה-repo מאונדקס **וגם** שה-artifact הספציפי נסרק (`POST /xray/api/v1/artifact/status`, או הפקודה `scan-status` בסקריפט `xray_client.py` המצורף) לפני שאתם מתייחסים לתוצאה ריקה כאל נקי. הפקודה `jf build-scan` דורשת גם שה-build עצמו יתווסף ל-builds המאונדקסים ב-Xray; אם Xray עונה שה-build לא נבחר לאינדוקס, הפקודה נכשלת עם שגיאה. שימו לב לאסימטריה: `jf audit` ו-`jf docker scan` לא צריכים אינדוקס כי הם סורקים את ה-manifests שלכם או image מקומי, ואילו `jf build-scan`, watches ו-API הסיכום כן צריכים.
 > פורמט CycloneDX הוא ה-SBOM היחיד ש-JFrog CLI מפיק. אין `jf scan --format=spdx` וה-CLI פשוט דוחה אותו, וה-help של פקודת enrich אומר במפורש ש-"Input must be CycloneDX JSON; SPDX or other formats are not accepted". פורמט SPDX מגיע רק מממשק ה-Xray (Scans List, ואז More Options, ואז Export Scan Data) או מ-`POST /xray/api/v2/component/exportDetails` עם `"spdx": true` **ובנוסף** `"spdx_format"` (בערך `json` או `tag-value`), שהוא חובה בכל פעם שבוחרים `spdx`. קריאה בלי אף content selector מחזירה 400.
 > הפקודה `jf docker scan` מקבלת בדיוק את אותם ערכי `--format` כמו `jf scan` (table, json, simple-json, sarif, cyclonedx), כי שתי הפקודות חולקות הגדרת flag אחת. אפשר להפיק SBOM של image ישירות עם `jf docker scan --format=cyclonedx`.
 > הדגל `--sbom` הוא **בוליאני** לתצוגה, לא בורר קלט: הוא גורם לפלט להציג את כל רכיבי ה-SBOM ולא רק את המושפעים, והוא מתעלם ממנו אלא אם `--format` הוא `table` או `cyclonedx`. יעד הסריקה נשאר ארגומנט המיקום.
@@ -250,7 +260,7 @@ jf scan --format=cyclonedx --sbom "build/libs/*.jar" > sbom.cdx.json
     JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
     JF_GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
-הבוט Frogbot סורק PRs, מגיב על ממצאים, ויודע לפתוח PRs לתיקונים. Frogbot עצמו הוא קוד פתוח וחינמי להרצה, אבל הסורקים לא אחידים: SCA דורש חיבור ל-JFrog Platform, ואילו SAST, IaC וניתוח קונטקסטואלי הם פיצ'רים של JFrog Advanced Security. אמתו אילו מהם המנוי שלכם באמת כולל לפני שאתם מבטיחים שער על PRs. זו עדיין נקודת התחלה טובה לפרויקט OSS ישראלי. הצמידו `@v3`: גרסה V3 סורקת סטטית בלי להריץ את מנהלי החבילות שלכם, אז היא מחזירה ממצאים גם כשה-build נכשל, והיא מזהה לבד repos מקוננים ורב-חבילתיים. גרסה V2 נמצאת בסאנסט (רק תיקוני באגים ואבטחה קריטיים, בלי פיצ'רים חדשים).
+הבוט Frogbot סורק PRs, מגיב על ממצאים, ויודע לפתוח PRs לתיקונים. Frogbot עצמו הוא קוד פתוח, אבל הסורקים לא אחידים: SCA דורש חיבור ל-JFrog Platform, ואילו SAST, IaC וניתוח קונטקסטואלי הם פיצ'רים של JFrog Advanced Security. אמתו אילו מהם המנוי שלכם באמת כולל לפני שאתם מבטיחים שער על PRs. זו עדיין נקודת התחלה טובה לפרויקט OSS ישראלי. הצמידו `@v3`: גרסה V3 סורקת סטטית בלי להריץ את מנהלי החבילות שלכם, אז היא מחזירה ממצאים גם כשה-build נכשל, והיא מזהה לבד repos מקוננים ורב-חבילתיים. גרסה V2 נמצאת בסאנסט (רק תיקוני באגים ואבטחה קריטיים, בלי פיצ'רים חדשים).
 
 ### שלב 5b: ניהול מודלי AI ו-ML (JFrog ML + AI Catalog)
 
@@ -264,14 +274,14 @@ jf scan --format=cyclonedx --sbom "build/libs/*.jar" > sbom.cdx.json
 jf rt upload "model.onnx" ml-local/myapp/v1.0.0/ \
   --build-name=ml-build --build-number=42
 
-# Scan model files for embedded code-execution payloads (needs JFrog Advanced Security)
+# Scan model files for embedded code-execution payloads
 jf malicious-scan --working-dirs=./models
 
 # Binary-scan a model artifact you already have on disk
 jf scan ./model.onnx --format=sarif
 ```
 
-> סריקת מודלים היא לא המסלול של Docker. הפקודה `jf docker scan` מאתרת images דרך ה-daemon המקומי, ולכן הפניה שלה לנתיב של repo מסוג ML פשוט נכשלת. הפקודה `jf malicious-scan` (בבטא) מכוונת למשפחת ההתקפות של pickle deserialization, שסריקת קונטיינרים לא מכסה.
+> סריקת מודלים היא לא המסלול של Docker. הפקודה `jf docker scan` מאתרת images דרך ה-daemon המקומי, ולכן הפניה שלה לנתיב של repo מסוג ML פשוט נכשלת. הפקודה `jf malicious-scan` (בבטא) מכוונת למשפחת ההתקפות של pickle deserialization, שסריקת קונטיינרים לא מכסה. המקורות של JFrog עצמה חלוקים לגבי הרישיון הנדרש: ה-help של הפקודה, בנוסח ש-`jf` מציג לסוכני AI, מציין JFrog Advanced Security, ואילו דף התיעוד מציין JFrog AI Catalog. ודאו את זה מול JFrog.
 
 **AI Catalog** מאפשר לצוותי פלטפורמה לנהל באופן מרכזי גישה ל-OpenAI, Anthropic, NVIDIA NIM (כולל מודלי Nemotron עם משקלות פתוחים) ו-Hugging Face, מאחורי שכבת governance אחת: סריקה, lineage, model cards ופריסה ב-click אחד.
 
@@ -296,10 +306,11 @@ items.find({
     "repo": {"$match": "libs-*-local"}
 }).sort({"$desc": ["size"]})
 
-// חיפוש artifacts שלא הורדו 90 יום
+// חיפוש קבצים שלא הורדו 90 יום במאגר generic.
+// לא מוצא קבצים שאף פעם לא הורדו: שדות ההורדה שלהם הם null, לא 0
 items.find({
     "stat.downloaded": {"$before": "90d"},
-    "repo": "libs-release-local"
+    "repo": "generic-local"
 })
 
 // חיפוש artifacts לפי property
@@ -308,6 +319,10 @@ items.find({
     "@build.number": "42"
 })
 ```
+
+> **במאגרי Docker ו-Maven אל תמחקו ישירות לפי שאילתת הקבצים שלא הורדו.** היא בודקת כל קובץ בנפרד, ו-image או גרסת Maven מורכבים מכמה קבצים, כך שחלק מגרסה שנמצאת בשימוש יומיומי יכול להיראות כאילו אינו בשימוש. ב-Maven החליטו לפי תיקיית גרסה שלמה. ב-Docker אל תשתמשו בשאילתה הזו כדי לבחור מה למחוק.
+>
+> **בכל מאגר, השאילתה עלולה לפספס הורדות שנעשו במקום אחר.** הורדות דרך smart remote repository של Artifactory אחר נשמרות בשדה `stat.remote_downloaded`, ורק אם האפשרות Report Statistics מופעלת שם. ב-Federated repository מחיקה משוכפלת גם לשאר החברים, לכן בדקו קודם את ההורדות אצל כל אחד מהם.
 
 ## דוגמאות
 
@@ -321,17 +336,17 @@ items.find({
 
 ### דוגמה 3: שער אבטחה
 המשתמש אומר: "חסמו פריסת artifacts עם CVE קריטיים"
-תוצאה: יצירת מדיניות אבטחה ב-Xray שחוסמת CVE קריטיים, יצירת watch על מאגרי ייצור, הגדרת פעולת fail_build לשילוב CI, הגדרת התראות על הפרות.
+תוצאה: יצירת מדיניות אבטחה ב-Xray שחוסמת CVE קריטיים, הוספת מאגרי הייצור לאינדקס ויצירת watch עליהם, הוספת כלל Fail Build ל-CI בממשק של JFrog או ב-REST API (הפקודה `create-policy` המצורפת לא יכולה להגדיר אותו), הגדרת התראות על הפרות. שני פערים שצריך לסגור: watch חדש לא חל על artifacts שכבר נמצאים במאגר עד שמריצים Apply on Existing Content, ו-artifacts ש-Xray עוד לא סרק נחסמים רק אם Block Unscanned מופעל במדיניות (הפקודה `create-policy` המצורפת משאירה אותו כבוי).
 
 ### דוגמה 4: ניקוי אחסון
 המשתמש אומר: "נקו artifacts ישנים כדי לפנות מקום ב-Artifactory"
-תוצאה: שימוש ב-AQL לאיתור artifacts שלא הורדו 90+ יום, זיהוי artifacts מסוג snapshot ישנים מ-30 יום, יצירת סקריפט ניקוי עם מצב dry-run, תזמון ניקוי קבוע.
+תוצאה: במאגרי generic, שימוש ב-AQL לאיתור קבצים שלא הורדו 90+ יום. במאגרי Maven מחליטים לפי תיקיית גרסה שלמה, למשל גרסאות snapshot ישנות מ-30 יום. לא בוחרים images של Docker לפי השאילתה הזו, שבודקת כל קובץ בנפרד (ראו את האזהרות בשלב 6). יצירת סקריפט ניקוי עם מצב dry-run, בדיקת הרשימה שהוא מפיק, ואז תזמון ניקוי קבוע.
 
 ## משאבים מצורפים
 
 ### סקריפטים
-- `scripts/artifactory_client.py`, לקוח ל-REST API של JFrog Artifactory שמכסה בדיקות תקינות, רשימת ויצירת מאגרים, העלאה/הורדה/מחיקה של artifacts, חיפוש AQL, ניהול properties, שליפת מידע build וקידום build. קורא את הטוקן מ-`JFROG_ACCESS_TOKEN` בלבד, לעולם לא מ-argv. קידום מעתיק כברירת מחדל, ו-`--move` הוא opt-in. דורש `requests` (`pip3 install requests`). הרצה: `python3 scripts/artifactory_client.py --help`
-- `scripts/xray_client.py`, לקוח REST API של JFrog Xray. הפקודה `summary` **קוראת** תוצאת סריקה קיימת ולא סורקת; `trigger-scan` מתחילה סריקה ומקבלת component ID (בערך `docker://image:tag`) ולא נתיב repo; `scan-status` מבדילה בין "נסרק ונקי" לבין "מעולם לא נסרק", מה ש-summary ריק לא יכול. הלקוח מכסה גם ניהול מדיניות ו-watches, חיפוש הפרות והפקת דוחות. קורא את הטוקן מ-`JFROG_ACCESS_TOKEN` בלבד, לעולם לא מ-argv. דורש `requests` (`pip3 install requests`). הרצה: `python3 scripts/xray_client.py --help`
+- `scripts/artifactory_client.py`, לקוח ל-REST API של JFrog Artifactory שמכסה בדיקות תקינות, רשימת ויצירת מאגרים, העלאה/הורדה/מחיקה של artifacts, חיפוש AQL, ניהול properties, שליפת מידע build וקידום build. קורא את הטוקן מ-`JFROG_ACCESS_TOKEN` בלבד, לעולם לא מ-argv. קידום מעתיק כברירת מחדל, ו-`--move` הוא opt-in. הפקודה `promote` יוצאת עם קוד 1 כשיש שגיאות בתשובה, גם אם התקבל HTTP 200. העבירו נתיבי קבצים כמו שהם, בדיוק כפי ש-Artifactory מציג אותם ובלי `%20`: הלקוח מקודד בעצמו את `%`, `#` ו-`?`. דורש `requests` (`pip3 install requests`). הרצה: `python3 scripts/artifactory_client.py --help`
+- `scripts/xray_client.py`, לקוח REST API של JFrog Xray. הפקודה `summary` **קוראת** תוצאת סריקה קיימת ולא סורקת. היא יוצאת עם קוד 0 גם כשיש ממצאים קריטיים, אז היא לא שער CI. כשאין ל-Xray נתונים על נתיב מסוים, היא מציינת אותו ויוצאת עם קוד 1. `trigger-scan` מתחילה סריקה ומקבלת component ID (בערך `docker://image:tag`) ולא נתיב repo; `scan-status` מבדילה בין "נסרק ונקי" לבין "מעולם לא נסרק", מה ש-summary ריק לא יכול. הלקוח מכסה גם ניהול מדיניות ו-watches, חיפוש הפרות והפקת דוחות. קורא את הטוקן מ-`JFROG_ACCESS_TOKEN` בלבד, לעולם לא מ-argv. דורש `requests` (`pip3 install requests`). הרצה: `python3 scripts/xray_client.py --help`
 
 ### חומרי עזר
 - `references/domain-checklist.md`, חוזה הכיסוי של הסקיל הזה, כולל רישום מתוארך של מה שהוא במכוון עוד לא מכסה ולמה. קראו אותו לפני שאתם מניחים שנושא מסוים מטופל.
@@ -343,9 +358,9 @@ items.find({
 - **המועד האחרון להגירת רפוזיטוריות Hugging Face הישנות חלף ביוני 2026.** כל repo מסוג Hugging Face שעדיין על ה-layout הישן, כלומר כל אחד שנוצר לפני ש-Artifactory 7.111.1 הפך את ה-layout החדש לברירת המחדל, ולא הועבר ל-layout של "Machine Learning" רץ היום ללא תמיכה, ואין יותר התחייבות לפונקציונליות מלאה. התייחסו ל-repo שלא הוגר כאל תקלה פתוחה, לא כאל משימה שממתינה בתור. ההגירה היא חד-כיוונית בפועל (ה-API של `restore_layout` מוחק חבילות שנוספו אחרי השדרוג), repos של federation לא יכולים לערבב layouts, ומכסות ה-rate limit של Hugging Face Hub עולות בזמן ה-cache warming, אז תכננו את החיתוך מראש ולא תוך כדי תנועה.
 - **מפתחות API הגיעו לסוף חיים ברבעון הרביעי של 2024.** מפתחות ישנים עוד עובדים על מופעים ישנים, אבל אי אפשר ליצור חדשים. הגרו כל שימוש ב-`X-JFrog-Art-Api` ל-access tokens או reference tokens (שניהם נשלחים כ-`Authorization: Bearer ...`).
 - **OIDC הוא היום שיטת האימות המומלצת של JFrog ל-GitHub Actions.** דורש JFrog CLI 2.75.0+ וה-workflow צריך `permissions: id-token: write`. טוקני access ארוכי טווח ב-GitHub secrets עדיין נתמכים, אבל לא מומלצים ל-pipelines חדשים.
-- **אזורי JFrog Cloud בישראל: תשאלו, אל תניחו.** JFrog כבר לא מפרסמת רשימת אזורי ענן פומבית. הדף שהסקיל הזה ציטט קודם נטען ריק, הכתובת `jfrog.com/cloud-service-providers-and-regions/` מחזירה 404, ודף האזורים במודלי האירוח עושה 301 לדף ארכיטקטורה של self-managed שאין בו אזורים בכלל (שלושתם נבדקו מחדש ב-2026-09-02). לכן אנחנו לא יכולים לאמת מול שום מקור רשמי אילו אזורים בישראל, אם בכלל, קיימים ב-JFrog SaaS. **אל תגידו לקונה ישראלי ששמירת המידע בישראל אפשרית על JFrog SaaS בלי לאמת את זה מול JFrog ישירות.** הנקודה המבנית עדיין נכונה ושווה להעלות ברכש: האזור נקבע בזמן פתיחת המנוי ואי אפשר לשנות אותו אחר כך בלי הגירה, אז סגרו את נושא שמירת המידע לפני ה-onboarding ולא אחריו.
-- **שקיפות תמחור משתנה לפי tier.** JFrog מפרסמים בפומבי Pro בערך 150 דולר לחודש ו-Enterprise X בערך 950 דולר לחודש ל-SaaS, כשה-Enterprise+ ב-quote. תמחור self-managed לא מתפרסם בכלל. המספרים שמסתובבים עליו מגיעים ממעקבים של צד שלישי שלא הצלחנו לאמת, אז אל תצטטו אף אחד מהם. קונים ישראלים צריכים לקבל תמחור עדכני ישירות מ-JFrog ישראל לפני התכנון.
-- **JFrog היא חברה ישראלית**, שהוקמה ויושבת בנתניה (נסחרת בנאסד"ק תחת FROG) עם נוכחות פיתוח משמעותית בישראל. לצוות ישראלי זה אומר תמיכה ארגונית באזור הזמן שלכם, ארגון מכירות ו-solution architects מקומי, ואנשי SE דוברי עברית. זה שיקול רכש אמיתי בפני עצמו. הוא לא מתפרש לשמירת מידע בישראל: ראו את סעיף האזורים למעלה, שלא הצלחנו לאמת מול שום מקור רשמי.
+- **אזורי JFrog Cloud בישראל: תשאלו, אל תניחו.** ה-API הפומבי של JFrog לאזורים (`GET https://my.jfrog.com/api/jmis/v1/regions`) מציג את AWS Tel Aviv ואת Azure Israel Central (נבדק ב-2026-12-23). **אזור שמופיע ברשימה הוא לא התחייבות לשמירת המידע בישראל: אמתו את זה מול JFrog עבור המנוי שלכם לפני שמבטיחים את זה לקונה ישראלי.** הנקודה המבנית עדיין נכונה ושווה להעלות ברכש: האזור נקבע בזמן פתיחת המנוי ואי אפשר לשנות אותו אחר כך בלי הגירה, אז סגרו את נושא שמירת המידע לפני ה-onboarding ולא אחריו.
+- **שקיפות תמחור משתנה לפי tier.** ל-SaaS, במחירון של JFrog מופיעים Pro ב-150 דולר לחודש (ב-2026-12-23 הוצג מבצע לזמן מוגבל של 50 דולר לחודש) ו-Enterprise X מ-950 דולר לחודש, כשה-Enterprise+ ב-quote. ל-self-managed מפורסמים Pro X מ-27,000 דולר לשנה ו-Enterprise X מ-51,000 דולר לשנה (נבדק ב-2026-12-23). קונים ישראלים צריכים לקבל תמחור עדכני ישירות מ-JFrog ישראל לפני התכנון.
+- **ל-JFrog יש משרדים בנתניה ובתל אביב.** שאלו אילו שעות תמיכה ואנשי קשר דוברי עברית כלולים במנוי שלכם. משרדים מקומיים לא אומרים כלום על מקום שמירת המידע: ראו את סעיף האזורים למעלה.
 - **הפרת רישוי היא לא תמיד המדיניות שלכם מדברת.** לפני שאתם מתייחסים אליה כאל חסם אמיתי, בדקו איזו מדיניות ה-watch באמת ירש: מדיניות פנימית מתירנית עדיין עלולה להציף הפרות מרשימת רישיונות חסומים שהגיעה עם תבנית של חברת אם שאתם לא כתבתם. לא אימתנו כיצד Xray מייצג זהות רישיון פנימית, אז קראו את המדיניות במקום להניח את המנגנון.
 
 ## קישורי עזר
@@ -360,10 +375,10 @@ items.find({
 | JFrog AI Catalog | https://jfrog.com/press-room/jfrog-launches-ai-catalog-to-secure-and-govern-ai-model-delivery/ | Governance ל-OpenAI, Anthropic, NVIDIA NIM ו-Hugging Face |
 | Machine Learning Repositories | https://jfrog.com/help/r/jfrog-artifactory-documentation/log-hugging-face-models | סוג ה-repo החדש, הגירת HF ביוני 2026 |
 | JFrog Curation | https://jfrog.com/curation/ | סינון חבילות OSS, Compliant Version Selection, וכלי MCP לניהול בקשות waiver ב-Curation |
-| Frogbot | https://github.com/jfrog/frogbot | בוט סריקת PR חינמי, SCA + SAST + IaC. V3 היא הנוכחית, V2 בסאנסט |
+| Frogbot | https://github.com/jfrog/frogbot | בוט סריקת PR, SCA + SAST + IaC. V3 היא הנוכחית, V2 בסאנסט |
 | OIDC עם GitHub Actions | https://jfrog.com/help/r/jfrog-platform-administration-documentation/configure-jfrog-platform-oidc-integration-with-github-actions | האימות המומלץ ל-CI, דורש CLI 2.75.0+ |
 | Pipelines End of Life | https://docs.jfrog.com/releases/docs/pipeline-deprecation-end-of-life | EOL ב-1 במאי 2026, הנחיות הגירה |
-| מודלי אירוח של JFrog Cloud | https://docs.jfrog.com/installation/docs/system-architecture | סקירת מודלי האירוח. שימו לב: רשימת האזורים הפומבית כבר לא מתפרסמת, אז אמתו זמינות אזור מול JFrog ישירות |
+| מודלי אירוח של JFrog Cloud | https://docs.jfrog.com/installation/docs/system-architecture | סקירת מודלי האירוח. רשימת האזורים: https://my.jfrog.com/api/jmis/v1/regions |
 | Xray SBOM Export API | https://docs.jfrog.com/security/reference/export-component-details-v1-deprecated_components-v2-openapi | POST /xray/api/v2/component/exportDetails, המסלול התוכנתי היחיד ל-SPDX |
 
 ## פתרון בעיות
@@ -378,4 +393,4 @@ items.find({
 
 ### שגיאה: "סריקת Xray לא מציגה תוצאות"
 סיבה: אינדוקס Xray אינו מופעל למאגר, או שהאינדוקס טרם הושלם
-פתרון: ודאו ש-Xray מוגדר לאנדקס את המאגר היעד (Administration, לאחר מכן Xray, ואז Indexed Resources). מאגרים חדשים צריכים להתווסף באופן מפורש. אינדוקס ראשוני של מאגרים גדולים עשוי לקחת שעות.
+פתרון: ודאו ש-Xray מוגדר לאנדקס את המאגר היעד (Administration, לאחר מכן Xray, ואז Indexed Resources). מאגרים חדשים צריכים להתווסף באופן מפורש, וגם builds שסורקים עם `jf build-scan`. אינדוקס ראשוני של מאגרים גדולים עשוי לקחת שעות.
