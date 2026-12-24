@@ -225,6 +225,84 @@ class ValidatorVerdict(unittest.TestCase):
         self.assertEqual(cr.validator_verdict(2, {})[0], "ERROR")
 
 
+class ValueCheck(unittest.TestCase):
+    GOOD = """# Value check: lesson-book
+
+Who and when: a private piano teacher with 14 pupils, right after each lesson
+Today: notes in a WhatsApp chat, added up by hand at month end
+Why switch: two parents were not billed last month
+Proof: the teacher asked for it and will use it from Sunday
+Result: every unpaid lesson is on one list at month end
+Decision: build
+Real task: 2027-01-04, the teacher logged a week of lessons in her own copy and billed from it
+"""
+
+    def test_filled_in_passes(self):
+        self.assertEqual(cr.judge_value(self.GOOD)[0], "PASS")
+
+    def test_every_missing_field_fails_and_is_named(self):
+        for field in cr.VALUE_FIELDS:
+            text = "\n".join(l for l in self.GOOD.splitlines() if not l.startswith(field + ":"))
+            status, detail = cr.judge_value(text)
+            self.assertEqual(status, "FAIL", field)
+            self.assertIn(field, detail)
+
+    def test_blank_or_placeholder_is_missing(self):
+        for v in ("", "...", "<who>", "TODO", "TBD", "none", "אין"):
+            text = self.GOOD.replace("the teacher asked for it and will use it from Sunday", v)
+            self.assertEqual(cr.judge_value(text)[0], "FAIL", repr(v))
+
+    def test_stop_fails(self):
+        self.assertEqual(cr.judge_value(self.GOOD.replace("Decision: build", "Decision: stop"))[0], "FAIL")
+
+    def test_unknown_decision_fails(self):
+        self.assertEqual(cr.judge_value(self.GOOD.replace("Decision: build", "Decision: looks useful"))[0], "FAIL")
+
+    def test_build_without_proof_warns_even_with_no_proof(self):
+        text = self.GOOD.replace("Decision: build", "Decision: build without proof")
+        text = text.replace("the teacher asked for it and will use it from Sunday", "none")
+        self.assertEqual(cr.judge_value(text)[0], "WARN")
+
+    def test_not_known_blocks_a_normal_build(self):
+        text = self.GOOD.replace("every unpaid lesson is on one list at month end", "not known")
+        status, detail = cr.judge_value(text)
+        self.assertEqual(status, "FAIL")
+        self.assertIn("Result", detail)
+
+    def test_build_without_proof_names_every_unknown(self):
+        text = self.GOOD.replace("Decision: build", "Decision: build without proof")
+        text = text.replace("every unpaid lesson is on one list at month end", "not known")
+        text = text.replace("the teacher asked for it and will use it from Sunday", "Not known.")
+        status, detail = cr.judge_value(text)
+        self.assertEqual(status, "WARN")
+        self.assertIn("Proof", detail)
+        self.assertIn("Result", detail)
+
+    def test_build_without_proof_still_needs_the_real_task(self):
+        text = self.GOOD.replace("Decision: build", "Decision: build without proof")
+        text = text.replace("2027-01-04, the teacher logged a week of lessons in her own copy and billed from it", "TODO")
+        self.assertEqual(cr.judge_value(text)[0], "FAIL")
+
+    def test_bold_and_bullet_labels_are_read(self):
+        text = "\n".join("- **" + l.replace(":", ":**", 1) if ":" in l and not l.startswith("#") else l
+                         for l in self.GOOD.splitlines())
+        self.assertEqual(cr.judge_value(text)[0], "PASS")
+
+    def test_no_file_given_is_not_a_pass(self):
+        rep = cr.Report()
+        cr.check_value(rep, None, Path("/nowhere"))
+        self.assertEqual(rep.exit_code(), 2)
+
+    def test_file_inside_the_repo_fails(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d).resolve() / "VALUE.md"
+            f.write_text(self.GOOD, encoding="utf-8")
+            rep = cr.Report()
+            cr.check_value(rep, str(f), Path(d).resolve())
+            self.assertEqual(rep.exit_code(), 1)
+
+
 class SecretScanning(unittest.TestCase):
     def test_states(self):
         on = {"security_and_analysis": {"secret_scanning": {"status": "enabled"}}}

@@ -1,6 +1,6 @@
 ---
 name: app-creator
-description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
+description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). First checks that someone needs it (who, what they do today, proof, result) and stops when that is unclear. Then starts from skills-il/app-template, fills APP.md, agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, legal notice), loops the App validator until it passes, deploys the Live demo to Vercel, has a real person do a real job in it, adds the tag ruleset, tags a release, runs a readiness check and captures the listing images. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
 license: MIT
 allowed-tools: Bash Read Write Edit
 compatibility: "Shell agents only. The workflow clones repos, runs node and npm, calls the GitHub API with gh and deploys with Vercel, so chat-only hosts (Claude.ai, ChatGPT, Manus, Grok, Claude Desktop without a shell) and Gemini Spark cannot run it. scripts/check_ready.py needs Python 3; scripts/capture_listing_images.mjs uses the App's own Playwright."
@@ -16,9 +16,10 @@ App validator, whose demo URL is not a project domain on Vercel, or whose repo h
 that stops the version tag from moving, and it needs a logo plus at least one mobile and one
 desktop screenshot. The checks that run after submission must pass before approval. Each of those has a rule that is easy
 to miss (a colon after a template substitution fails the egress check; a ruleset that blocks
-deletion but not force updates is not enough; a preview URL is not a demo URL). This skill takes
-the user from an idea, or a half-built repo, to a tagged, checked, deployed App and a filled-in
-submission packet.
+deletion but not force updates is not enough; a preview URL is not a demo URL). None of
+them notices an App that passes everything and that nobody will use. This skill checks that first,
+then takes the user from an idea, or a half-built repo, to a tagged, checked, deployed App and a
+filled-in submission packet.
 
 ## What you need from the user
 
@@ -39,6 +40,24 @@ The agent does not sign in to agentskills.co.il or submit the form on the user's
 step hands the user a packet to paste.
 
 ## Instructions
+
+### Step 0: Check that someone needs it
+
+For a new App, or one that was never submitted, get four answers before you create a repo, draw a
+mockup or write code (`references/value.md`): **who** opens it and at what moment, **what they do
+today** and why they would switch, **what proof** there is from outside this conversation, and **what
+result** they have afterwards. Take them from what the user already said and ask for the rest in one
+message.
+
+If any answer is missing or weak, that message is also where you **stop**: say what is missing, name
+the closest thing people use today, and offer to narrow the idea or a quick way to get a sign that it
+is wanted. Go on without the answers only when the user has read that message and clearly says to build
+this idea anyway. "No questions", a deadline or "everyone needs this" came before the message, and
+"sounds good" does not say which way to go: ask.
+
+Once the decision is to build, write the answers in `../<name>-listing/VALUE.md`, outside the public
+repo, with `not known` where there is none. Never score how useful the App is, and never write the
+proof yourself.
 
 ### Step 1: Start from the template
 
@@ -192,7 +211,14 @@ Then:
 The demo is shown inside agentskills.co.il, so keep the template's `headers()` in
 `next.config.ts`: its `frame-ancestors` lets only the site frame the demo.
 
-### Step 7: Protect the version tags
+### Step 7: One real job, then protect the version tags
+
+The demo is full of invented data, so it hides how hard it is to start. Before tagging, someone other
+than you (the user, if the App is for them) does one whole real job, from empty and with their own information, in a working copy
+**without demo mode** (Part 2 of `references/value.md`). Fix what stopped them and fill in the `Real
+task` line of `VALUE.md`. Your own run and the e2e tests do not count. If nobody has done it yet, give
+the user the working copy and the three questions, and say the App is built but not ready to submit. Do
+the rest of this step while you wait, and do not start Step 8.
 
 The site accepts a submission only when the repository has an active tag ruleset covering `v*`
 that has all three rules: Restrict deletions, Block force pushes and Restrict updates (without the
@@ -225,14 +251,16 @@ submitted through the same form.
 ### Step 9: Readiness check
 
 ```bash
-python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0
+python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0 \
+  --value ../<name>-listing/VALUE.md
 ```
 
 It runs the validator on exactly the tagged commit (not your working folder, so untracked files and
 local build folders do not hide a problem), and checks what the validator cannot see: the validator
 build matches its published hash, the tag exists, is pushed and points where you think, the repo is public and MIT, the tag ruleset meets the
 site's test, and the Live demo answers 200 without a login, can be framed by agentskills.co.il, is
-Hebrew RTL and shows the template's demo banner (so it was built in demo mode). Exit 0 ready, 1 fix every FAIL, 2 something could not be
+Hebrew RTL and shows the template's demo banner (so it was built in demo mode). It
+also checks that `VALUE.md` is filled in, not that it is true. Exit 0 ready, 1 fix every FAIL, 2 something could not be
 checked (never a pass). Add `--json` for machine-readable output.
 
 ### Step 10: Listing images and the submission packet
@@ -246,7 +274,7 @@ the tagged repo stays untouched:
 ```bash
 node <skill>/scripts/capture_listing_images.mjs --url https://<label>.vercel.app --out ../<name>-listing --logo-svg ../<name>-listing/logo.svg
 python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0 \
-  --logo ../<name>-listing/logo.png --mobile ../<name>-listing/screenshot_mobile.png --desktop ../<name>-listing/screenshot_desktop.png
+  --value ../<name>-listing/VALUE.md --logo ../<name>-listing/logo.png --mobile ../<name>-listing/screenshot_mobile.png --desktop ../<name>-listing/screenshot_desktop.png
 ```
 
 Capture the demo's untouched first screen: the weekly demo check loads it the same way (1440x900,
@@ -287,8 +315,9 @@ Live demo: https://<label>.vercel.app
 - screenshot_desktop.png 1440x900
 
 ## Reviewer notes (up to 2000)
-<what the App does in one line; how to try it in the demo; any outside service and why it is
-needed>
+<who uses it, what they did before, and what the person in the real job said (roles, no names); "no
+proof yet that people want it", when VALUE.md says so; what the App does in one line; how to try it in the demo; any
+outside service and why it is needed>
 
 ## Readiness
 <the check_ready.py summary lines>
@@ -299,9 +328,12 @@ needed>
 ### Example 1: A new general App
 
 User says: "Build me an app that makes a packing list for a trip in Israel, by season and days, and
-get it listed on agentskills.co.il."
+get it listed on agentskills.co.il. I take a youth group out every month, I copy last month's list
+from WhatsApp, and in the last trip we had no water filter. The other two guides want it too."
 
 Actions:
+0. All four answers are in the message: a youth guide the week before a monthly trip; copying an old
+   WhatsApp list; the last trip and two more guides; a full list for this trip. `Decision: build`.
 1. Screen: an interactive page with its own result, not a calculation from a few numbers: an App.
 2. `gh repo create trip-packing-list --template skills-il/app-template --public --clone`.
 3. `APP.md`: `legal_domain: general`, `rules: none`, `data: {personal: [], stored_in: browser}`
@@ -311,8 +343,9 @@ Actions:
    personal={[]} storedIn="browser" />`.
 5. Validator: `egress_dynamic_host` on `` `${item.name}: ${item.qty}` `` in the list renderer.
    Changed to `` `${item.name} (${item.qty})` ``. Second run: exit 0.
-6. Deploy, `demo.url: https://<project>.vercel.app` (here the project is `trip-packing-list`), ruleset,
-   `v1.0.0`, readiness: READY.
+6. Deploy, `demo.url: https://<project>.vercel.app` (here the project is `trip-packing-list`). The
+   user packs for the real next trip in a copy without demo mode, cannot find how to add an item of
+   their own, and finishes after the fix. Ruleset, `v1.0.0`, readiness: READY.
 7. Images captured, `SUBMISSION.md` written, handed to the user.
 
 ### Example 2: A regulated App the validator refused
@@ -338,14 +371,26 @@ Actions:
 Turn off Vercel Authentication for production in the project's Deployment Protection settings,
 then rerun. Nothing in the repo changes, so the tag stays.
 
+### Example 4: An idea that stops at Step 0
+
+User says: "A daily water and mood tracker with an inspiring sentence, really beautiful. Let's start."
+
+Reply, and nothing is created: "Before I build: phones and free apps already track water and mood, and
+I don't see yet why someone would move to this one. Who would open it, and when? Do you have someone
+who tried to track this and gave up? If it came from something you do with other people, such as a
+clinic, a class or a team, tell me about that, because an App for that moment may be worth building.
+If you want this one anyway, say so and I will build it, and the reviewer will be told there is no
+proof yet that people want it."
+
 ## Bundled Resources
 
 | File | What it is |
 |---|---|
-| `scripts/check_ready.py` | Readiness check: validator build hash and result, tag, ruleset, public MIT repo, Live demo (login wall, framing, RTL, banner), image sizes. Exit 0/1/2 |
+| `scripts/check_ready.py` | Readiness check: validator build hash and result, tag, ruleset, public MIT repo, Live demo (login wall, framing, RTL, banner), `VALUE.md` filled in, image sizes. Exit 0/1/2 |
 | `scripts/site_build.sh` | Builds the last commit the way the site does (clean install without install scripts, no environment). Exit 0 or non-zero |
 | `scripts/capture_listing_images.mjs` | Captures the mobile (780x1688) and desktop (1440x900) screenshots from the demo and renders the 512x512 logo from an SVG, with the App's own Playwright |
 | `scripts/test_check_ready.py` | Unit tests for the readiness check |
+| `references/value.md` | The four questions before building, when to stop, `VALUE.md`, and the real job before the tag |
 | `references/manifest-decisions.md` | App or not, `name`, `legal_domain` and `rules`, `data`, `egress`, `demo`, `deploy` |
 | `references/design.md` | The design brief, defaults to avoid, the mockup, the states to build and how to check them by looking |
 | `references/storage.md` | Memory, browser or database: how to choose, and what an App with a database ships |
@@ -369,6 +414,8 @@ then rerun. Nothing in the repo changes, so the tag stays.
 
 ## Gotchas
 
+- **A tidy idea is not a needed one.** Agents see "tracker" or "planner", confirm it is an App, and
+  start building. That answers what it is, not who will open it a second time. Do Step 0 first.
 - **Passing every check says nothing about how the App looks.** Agents keep the template's page, put
   each thing in the same bordered card, and stop when the tests are green. Do the design part of
   Step 3 first, and open the screenshots yourself before saying it is done.
@@ -434,8 +481,5 @@ then rerun. Nothing in the repo changes, so the tag stays.
 | Demo answers 404 | `demo.url` names a project that does not exist, or the first production deploy has not finished | Compare `demo.url` with the domain shown in the Vercel project |
 | Demo shows no banner | Demo mode was not set for Production at build time | Add the variable for Production and redeploy |
 | `gh api` returns 403 or 404 on rulesets | Not reproduced; most likely the logged-in account is not an admin of the repo, `gh` is logged in to another account, or the token lacks the rights | `gh auth status`; create the ruleset in the UI (`references/tag-ruleset.md`), or ask the repo owner |
-| Form: "This tag was already submitted. Push a new tag." | That tag was submitted before; a tag is submitted once | Commit, tag the next version, push it, submit that tag |
-| Form: "The tag now points at a different commit" | The tag was moved after the form read it | Do not move it back by force; tag a new version and submit that |
-| Form: "Another App already uses this name." | Another App already took this `name` | Pick a new `name` in APP.md, commit and tag a new version. The name becomes the listing address and cannot change after approval |
-| The reviewer says secret scanning could not be confirmed, though it is on | The Skills IL Apps GitHub App was installed before it asked for "Secret scanning alerts: read", and the update was not accepted (`check_ready.py` cannot see this) | In GitHub, open the repo owner's installed GitHub Apps, open Skills IL Apps and accept the pending permission request |
-| The submit form asks to install a GitHub App | The Skills IL Apps GitHub App is not installed on the repo | Follow the install link on the form, choose only this repository, then resubmit |
+
+Messages from the submit form and the reviewer: the table at the end of `references/submission.md`.

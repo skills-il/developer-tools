@@ -20,7 +20,7 @@ The user submits; the agent prepares `SUBMISSION.md` and the images. Walk the us
 | Category | one slug | one of the Skills IL categories the form lists. Selected for you when `APP.md` has a `category` |
 | Live demo | `https://<label>.vercel.app` | Same as `demo.url` |
 | Video | optional | `https://www.youtube.com/watch?v=<id>`, `https://youtu.be/<id>` or `https://www.loom.com/share/<id>` only |
-| Reviewer notes | up to 2000 | Explain each outside service and how to try the demo |
+| Reviewer notes | up to 2000 | Who uses the App and what they did before, what the real job showed, each outside service, how to try the demo. No names of private people |
 
 ## The images
 
@@ -53,3 +53,14 @@ Confirm you are 18 or older and submit.
    `rules.json` that ended more than 60 days ago with no newer version approved pauses it
    automatically; only Skills IL or a newly
    approved version lifts a pause.
+
+## Messages from the form and the reviewer
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Form: "This tag was already submitted. Push a new tag." | That tag was submitted before; a tag is submitted once | Commit, tag the next version, push it, submit that tag |
+| Form: "The tag now points at a different commit" | The tag was moved after the form read it | Do not move it back by force; tag a new version and submit that |
+| Form: "Another App already uses this name." | Another App already took this `name` | Pick a new `name` in APP.md, commit and tag a new version. The name becomes the listing address and cannot change after approval |
+| The reviewer says secret scanning could not be confirmed, though it is on | The Skills IL Apps GitHub App was installed before it asked for "Secret scanning alerts: read", and the update was not accepted (`check_ready.py` cannot see this) | In GitHub, open the repo owner's installed GitHub Apps, open Skills IL Apps and accept the pending permission request |
+| The submit form asks to install a GitHub App | The Skills IL Apps GitHub App is not installed on the repo | Follow the install link on the form, choose only this repository, then resubmit |
+| The reviewer says the App is not useful enough yet, or asks who it is for | The four answers are missing from the reviewer notes, or there is no proof yet that people want it | Go back to `references/value.md`; do not answer with more features |

@@ -17,7 +17,9 @@ the brief below. This file is what to add to it for a Skills IL App, and it is e
 3. **What do they do most often?** That action is always one tap away.
 4. **What object from their world does this replace?** A receipt book, a fridge list, a class
    register, a bus ticket. Take the colours, the shapes and the words from it.
-5. **What is the one memorable element?** One only. Everything around it stays quiet.
+5. **What is the one memorable element?** One only. Everything around it stays quiet. Someone who
+   never saw it must understand it at first look. A drawing that needs a legend or an explanation
+   loses to a plain sentence ("4 days since you sent it").
 
 Example, an income log for a small business under a yearly ceiling. Question: how much is left?
 Object: a carbon-copy receipt book, so blue ink, white sheets and a yellow copy. Memorable element:

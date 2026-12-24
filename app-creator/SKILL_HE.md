@@ -1,6 +1,6 @@
 ---
 name: app-creator
-description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). Starts from skills-il/app-template, fills APP.md (legal_domain, rules, data, egress), agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, LegalNotice, DataLabel, rules.json), loops the App validator until it passes, deploys the demo-mode Live demo to Vercel, adds the tag ruleset the site requires, tags a release, runs a readiness check on the repo and the live demo, and captures the listing images at the form's sizes. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
+description: "Takes an App idea or an existing Next.js repo to a submission-ready App for the Skills IL Apps marketplace (agentskills.co.il/apps). First checks that someone needs it (who, what they do today, proof, result) and stops when that is unclear. Then starts from skills-il/app-template, fills APP.md, agrees a design from a mockup, builds to the template rules (Hebrew RTL, demo mode, legal notice), loops the App validator until it passes, deploys the Live demo to Vercel, has a real person do a real job in it, adds the tag ruleset, tags a release, runs a readiness check and captures the listing images. Use when the user wants to build, redesign, fix, deploy or submit an App for agentskills.co.il/apps, or asks why the validator or the submit form refused it. Needs a shell agent with git, node, gh and a Vercel account. Do NOT use for publishing a skill or MCP server (skills-il-skill-creator), general Next.js or Vercel work, or reviewing Israeli UX bugs in an app (israeli-app-code-review)."
 license: MIT
 allowed-tools: Bash Read Write Edit
 compatibility: "Shell agents only. The workflow clones repos, runs node and npm, calls the GitHub API with gh and deploys with Vercel, so chat-only hosts (Claude.ai, ChatGPT, Manus, Grok, Claude Desktop without a shell) and Gemini Spark cannot run it. scripts/check_ready.py needs Python 3; scripts/capture_listing_images.mjs uses the App's own Playwright."
@@ -10,7 +10,7 @@ compatibility: "Shell agents only. The workflow clones repos, runs node and npm,
 
 ## בעיה
 
-חנות האפליקציות של Skills IL מציגה אפליקציות ווב קטנות בעברית, והקוד שלהן נשאר בריפו של היוצר ב-GitHub. טופס ההגשה דוחה גרסה שה-manifest או ה-`rules.json` שלה נכשלים בבודק האפליקציות, שכתובת ההדגמה שלה היא לא דומיין של פרויקט ב-Vercel, או שבריפו שלה אין כלל שמונע להזיז את תגית הגרסה, והוא דורש לוגו ולפחות צילום מסך אחד לנייד ואחד למחשב. הבדיקות שרצות אחרי ההגשה צריכות לעבור לפני אישור. בכל אחד מהשלבים האלה יש כלל שקל לפספס: נקודתיים אחרי משתנה בתבנית טקסט נכשלים בבדיקת הכתובות, כלל שחוסם מחיקה של תגית אבל לא הזזה שלה לא מספיק, וכתובת של גרסת תצוגה מקדימה היא לא כתובת הדגמה. הסקיל לוקח את המשתמש מרעיון, או מריפו שהתחיל, עד אפליקציה מתויגת, בדוקה ומפורסמת, עם טופס הגשה מלא.
+חנות האפליקציות של Skills IL מציגה אפליקציות ווב קטנות בעברית, והקוד שלהן נשאר בריפו של היוצר ב-GitHub. טופס ההגשה דוחה גרסה שה-manifest או ה-`rules.json` שלה נכשלים בבודק האפליקציות, שכתובת ההדגמה שלה היא לא דומיין של פרויקט ב-Vercel, או שבריפו שלה אין כלל שמונע להזיז את תגית הגרסה, והוא דורש לוגו ולפחות צילום מסך אחד לנייד ואחד למחשב. הבדיקות שרצות אחרי ההגשה צריכות לעבור לפני אישור. בכל אחד מהשלבים האלה יש כלל שקל לפספס: נקודתיים אחרי משתנה בתבנית טקסט נכשלים בבדיקת הכתובות, כלל שחוסם מחיקה של תגית אבל לא הזזה שלה לא מספיק, וכתובת של גרסת תצוגה מקדימה היא לא כתובת הדגמה. ואף אחד מהם לא מזהה אפליקציה שעוברת הכול ואף אחד לא ישתמש בה. הסקיל בודק את זה קודם, ואז לוקח את המשתמש מרעיון, או מריפו שהתחיל, עד אפליקציה מתויגת, בדוקה ומפורסמת, עם טופס הגשה מלא.
 
 ## מה צריך מהמשתמש
 
@@ -21,6 +21,14 @@ compatibility: "Shell agents only. The workflow clones repos, runs node and npm,
 הסוכן לא מתחבר ל-agentskills.co.il ולא מגיש את הטופס בשם המשתמש. השלב האחרון מוסר למשתמש חבילה מוכנה להדבקה.
 
 ## הוראות
+
+### שלב 0: בודקים שמישהו צריך את זה
+
+באפליקציה חדשה, או כזאת שעוד לא הוגשה, משיגים ארבע תשובות לפני שיוצרים ריפו, מציירים סקיצה או כותבים קוד (`references/value.md`): **מי** פותח אותה ובאיזה רגע, **מה הוא עושה היום** ולמה שיעבור, **איזו הוכחה** יש מחוץ לשיחה הזאת, ו**מה יש לו בסוף** שלא היה לו קודם. לוקחים את התשובות ממה שהמשתמש כבר אמר, ושואלים על השאר בהודעה אחת.
+
+אם תשובה חסרה או חלשה, **עוצרים** באותה הודעה: אומרים מה חסר, מזכירים בשם את הדבר הכי קרוב שאנשים כבר משתמשים בו, ומציעים לצמצם את הרעיון או דרך מהירה לברר אם רוצים אותו. ממשיכים בלי התשובות רק אם המשתמש קרא את ההודעה ואומר במפורש לבנות את הרעיון הזה בכל זאת. "בלי שאלות", דדליין או "כולם צריכים את זה" נאמרו לפני ההודעה, ו"נשמע טוב" לא אומר באיזו דרך לבחור: שואלים.
+
+אחרי שהוחלט לבנות, כותבים את התשובות ב-`../<name>-listing/VALUE.md`, מחוץ לריפו הציבורי, ו-`not known` במקום שאין תשובה. לא נותנים ציון לשימושיות של האפליקציה, ולא ממציאים את ההוכחה.
 
 ### שלב 1: מתחילים מהתבנית
 
@@ -121,7 +129,9 @@ vercel --prod                                  # מ-main, בקומיט שאות�
 
 ההדגמה מוצגת בתוך agentskills.co.il, אז משאירים את `headers()` של התבנית ב-`next.config.ts`: ה-`frame-ancestors` שלו מאפשר רק לאתר להציג את ההדגמה במסגרת.
 
-### שלב 7: מגינים על תגיות הגרסה
+### שלב 7: משימה אמיתית אחת, ואז מגינים על תגיות הגרסה
+
+ההדגמה מלאה בנתונים מומצאים, ולכן היא מסתירה כמה קשה להתחיל. לפני שמתייגים, מישהו שאינו הסוכן (המשתמש, אם האפליקציה בשבילו) עושה משימה אמיתית שלמה, מאפס ועם המידע שלו, בעותק עובד **בלי מצב הדגמה** (חלק 2 ב-`references/value.md`). מתקנים מה שעצר אותו וממלאים את השורה `Real task` ב-`VALUE.md`. הרצה של הסוכן עצמו ובדיקות ה-e2e לא נחשבות. אם אף אחד עוד לא עשה את זה, נותנים למשתמש את העותק העובד ואת שלוש השאלות, אומרים שהאפליקציה בנויה אבל עוד לא מוכנה להגשה. בינתיים עושים את שאר השלב הזה, ולא מתחילים את שלב 8.
 
 האתר מקבל הגשה רק כשבריפו יש כלל (ruleset) פעיל לתגיות, שמכסה את `v*` ויש בו שלושת החוקים: Restrict deletions, ‏Block force pushes ו-Restrict updates (בלי האחרון עדיין אפשר להזיז תגית קדימה). יוצרים אותו עם הפקודה ב-`references/tag-ruleset.md` (או לפי השלבים בממשק שמופיעים שם), ומשאירים את רשימת החריגים ריקה: כל מי שברשימה יכול להזיז את התגית.
 
@@ -144,10 +154,11 @@ git push origin main v1.0.0
 ### שלב 9: בדיקת מוכנות
 
 ```bash
-python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0
+python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0 \
+  --value ../<name>-listing/VALUE.md
 ```
 
-הבדיקה מריצה את הבודק בדיוק על הקומיט המתויג (לא על התיקייה המקומית, כך שקבצים שלא נכנסו לגיט ותיקיות בנייה מקומיות לא מסתירים בעיה), ומכסה את מה שהבודק לא רואה: שהבודק שהורץ תואם ל-hash שפורסם, שהתגית קיימת, נדחפה ומצביעה לאן שחשבתם, שהריפו ציבורי וברישיון MIT, שכלל התגיות עומד בבדיקה של האתר, ושההדגמה החיה מחזירה 200 בלי התחברות, אפשר להציג אותה במסגרת ב-agentskills.co.il, היא בעברית מימין לשמאל ומציגה את באנר ההדגמה של התבנית (כלומר נבנתה במצב הדגמה). קוד יציאה 0 אומר מוכן, 1 אומר לתקן כל FAIL, ו-2 אומר שמשהו לא נבדק (אף פעם לא מעבר). עם `--json` הפלט מתאים לקריאה של תוכנה.
+הבדיקה מריצה את הבודק בדיוק על הקומיט המתויג (לא על התיקייה המקומית, כך שקבצים שלא נכנסו לגיט ותיקיות בנייה מקומיות לא מסתירים בעיה), ומכסה את מה שהבודק לא רואה: שהבודק שהורץ תואם ל-hash שפורסם, שהתגית קיימת, נדחפה ומצביעה לאן שחשבתם, שהריפו ציבורי וברישיון MIT, שכלל התגיות עומד בבדיקה של האתר, ושההדגמה החיה מחזירה 200 בלי התחברות, אפשר להציג אותה במסגרת ב-agentskills.co.il, היא בעברית מימין לשמאל ומציגה את באנר ההדגמה של התבנית (כלומר נבנתה במצב הדגמה). היא גם בודקת ש-`VALUE.md` מולא, לא שהוא נכון. קוד יציאה 0 אומר מוכן, 1 אומר לתקן כל FAIL, ו-2 אומר שמשהו לא נבדק (אף פעם לא מעבר). עם `--json` הפלט מתאים לקריאה של תוכנה.
 
 ### שלב 10: תמונות לדף וחבילת ההגשה
 
@@ -158,7 +169,7 @@ python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag 
 ```bash
 node <skill>/scripts/capture_listing_images.mjs --url https://<label>.vercel.app --out ../<name>-listing --logo-svg ../<name>-listing/logo.svg
 python3 <skill>/scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0 \
-  --logo ../<name>-listing/logo.png --mobile ../<name>-listing/screenshot_mobile.png --desktop ../<name>-listing/screenshot_desktop.png
+  --value ../<name>-listing/VALUE.md --logo ../<name>-listing/logo.png --mobile ../<name>-listing/screenshot_mobile.png --desktop ../<name>-listing/screenshot_desktop.png
 ```
 
 מצלמים את המסך הראשון של ההדגמה בלי לגעת בו: בדיקת ההדגמה השבועית טוענת אותו באותה צורה (1440x900, דפדפן נקי) ומשווה לצילום המסך למחשב, והבדל של יותר מ-15% מחליף באתר את ההדגמה בצילום. הבדיקה השבועית מציגה את הדף ב-Chromium על Linux, שהגופנים של המערכת בו שונים מ-macOS ומ-Windows, כך שצילום שנלקח במחשב אחר עלול כבר להיות שונה מעט (לא נמדד); שומרים על מסך ראשון פשוט, ומצלמים על Linux אם אפשר.
@@ -190,8 +201,9 @@ Live demo: https://<label>.vercel.app
 - screenshot_desktop.png 1440x900
 
 ## Reviewer notes (up to 2000)
-<what the App does in one line; how to try it in the demo; any outside service and why it is
-needed>
+<who uses it, what they did before, and what the person in the real job said (roles, no names); "no
+proof yet that people want it", when VALUE.md says so; what the App does in one line; how to try it in the demo; any
+outside service and why it is needed>
 
 ## Readiness
 <the check_ready.py summary lines>
@@ -201,15 +213,16 @@ needed>
 
 ### דוגמה 1: אפליקציה חדשה בתחום כללי
 
-המשתמש אומר: "תבנה לי אפליקציה שמכינה רשימת ציוד לטיול בארץ, לפי עונה ומספר ימים, ותעלה אותה ל-agentskills.co.il."
+המשתמש אומר: "תבנה לי אפליקציה שמכינה רשימת ציוד לטיול בארץ, לפי עונה ומספר ימים, ותעלה אותה ל-agentskills.co.il. אני מוציא קבוצת נוער לטיול כל חודש, מעתיק את הרשימה של החודש הקודם מוואטסאפ, ובטיול האחרון לא היה לנו מסנן מים. גם שני המדריכים האחרים רוצים את זה."
 
 מה עושים:
+0. כל ארבע התשובות נמצאות בהודעה: מדריך נוער, שבוע לפני טיול חודשי; העתקה של רשימה ישנה מוואטסאפ; מה שקרה בטיול האחרון ושני מדריכים נוספים; רשימה מלאה לטיול הזה. `Decision: build`.
 1. בדיקה מקדימה: דף אינטראקטיבי עם תוצאה משלו, לא חישוב מכמה מספרים, ולכן אפליקציה.
 2. `gh repo create trip-packing-list --template skills-il/app-template --public --clone`.
 3. ב-`APP.md`: ‏`legal_domain: general`, `rules: none`, `data: {personal: [], stored_in: browser}` (מחוץ למצב הדגמה הרשימה נשמרת ב-localStorage; במצב הדגמה שום דבר לא נשמר), `egress: []`, `demo.mode: sample-data`.
 4. בונים את מחולל הרשימה, הדגמה עם טיול של שלושה ימים בגליל באביב, ו-`<DataLabel personal={[]} storedIn="browser" />`.
 5. הבודק: `egress_dynamic_host` על `` `${item.name}: ${item.qty}` `` בקומפוננטה שמציגה את הרשימה. משנים ל-`` `${item.name} (${item.qty})` ``. בהרצה השנייה: קוד 0.
-6. העלאה, `demo.url: https://<project>.vercel.app` (כאן הפרויקט הוא `trip-packing-list`), כלל תגיות, `v1.0.0`, בדיקת מוכנות: READY.
+6. העלאה, `demo.url: https://<project>.vercel.app` (כאן הפרויקט הוא `trip-packing-list`). המשתמש אורז לטיול האמיתי הבא בעותק בלי מצב הדגמה, לא מוצא איך מוסיפים פריט משלו, ומסיים אחרי התיקון. כלל תגיות, `v1.0.0`, בדיקת מוכנות: READY.
 7. מצלמים את התמונות, כותבים `SUBMISSION.md` ומוסרים למשתמש.
 
 ### דוגמה 2: אפליקציה בתחום מוסדר שהבודק דחה
@@ -227,14 +240,21 @@ needed>
 
 ‏`check_ready.py` מדפיס `[FAIL ] demo is public: ... answers 401 behind a Vercel login`. מכבים את Vercel Authentication לפרודקשן בהגדרות Deployment Protection של הפרויקט ומריצים שוב. שום דבר בריפו לא משתנה, אז התגית נשארת.
 
+### דוגמה 4: רעיון שנעצר בשלב 0
+
+המשתמש אומר: "מעקב יומי של שתיית מים ומצב רוח עם משפט השראה, שיהיה ממש יפה. בוא נתחיל."
+
+עונים, ולא יוצרים כלום: "לפני שבונים: בטלפון ובאפליקציות חינמיות כבר אפשר לעקוב אחרי מים ומצב רוח, ואני עוד לא רואה למה מישהו יעבור לאפליקציה הזאת. מי יפתח אותה, ומתי? יש מישהו שניסה לעקוב והפסיק? אם הרעיון הגיע ממשהו שעושים עם אנשים אחרים, כמו טיפול, כיתה או קבוצה, ספרו לי עליו, כי אולי שווה לבנות אפליקציה לרגע הזה. אם בכל זאת רוצים דווקא את זאת, תגידו ואבנה אותה, ובהערות לסוקר ייכתב שעוד אין הוכחה שרוצים אותה."
+
 ## משאבים מצורפים
 
 | קובץ | מה הוא |
 |---|---|
-| `scripts/check_ready.py` | בדיקת מוכנות: ה-hash והתוצאה של הבודק, התגית, כלל התגיות, ריפו ציבורי ב-MIT, ההדגמה החיה (חומת התחברות, הצגה במסגרת, כיווניות, באנר), גדלי התמונות. קודי יציאה 0/1/2 |
+| `scripts/check_ready.py` | בדיקת מוכנות: ה-hash והתוצאה של הבודק, התגית, כלל התגיות, ריפו ציבורי ב-MIT, ההדגמה החיה (חומת התחברות, הצגה במסגרת, כיווניות, באנר), ש-`VALUE.md` מולא, גדלי התמונות. קודי יציאה 0/1/2 |
 | `scripts/site_build.sh` | בונה את הקומיט האחרון כמו שהאתר בונה (התקנה נקייה בלי סקריפטי התקנה, בלי משתני סביבה). קוד יציאה 0 או אחר |
 | `scripts/capture_listing_images.mjs` | מצלם את המסך לנייד (780x1688) ולמחשב (1440x900) מההדגמה, ומייצר לוגו 512x512 מ-SVG, עם ה-Playwright של האפליקציה עצמה |
 | `scripts/test_check_ready.py` | בדיקות יחידה לבדיקת המוכנות |
+| `references/value.md` | ארבע השאלות לפני שבונים, מתי עוצרים, `VALUE.md`, והמשימה האמיתית לפני התיוג |
 | `references/manifest-decisions.md` | אפליקציה או לא, `name`, `legal_domain` ו-`rules`, `data`, `egress`, `demo`, `deploy` |
 | `references/design.md` | תקציר העיצוב, ממה להימנע, הסקיצה, המצבים שצריך לבנות ואיך בודקים אותם בעין |
 | `references/storage.md` | זיכרון, דפדפן או מסד נתונים: איך בוחרים, ומה מצרפים לאפליקציה עם מסד נתונים |
@@ -258,6 +278,7 @@ needed>
 
 ## מלכודות נפוצות
 
+- **רעיון מסודר הוא לא רעיון שמישהו צריך.** סוכנים רואים "מעקב" או "תכנון", מאשרים שזאת אפליקציה ומתחילים לבנות. זה עונה על מה היא, לא על מי יפתח אותה בפעם השנייה. מתחילים משלב 0.
 - **בדיקות שעברו לא אומרות כלום על המראה.** סוכנים משאירים את הדף של התבנית, שמים כל דבר באותה מסגרת, ועוצרים כשהבדיקות ירוקות. מתחילים מחלק העיצוב בשלב 3, ופותחים את צילומי המסך לפני שאומרים שזה גמור.
 - **תבנית טקסט שנפתחת במשתנה ואחריו נקודתיים נכשלת בבדיקת הכתובות.** `` `${a}: ${b}` `` בכל מקום בקוד (טקסט בממשק, שורת לוג, בדיקה) נקרא כ-`scheme:host` ונכשל ב-`egress_dynamic_host`. סוכנים כותבים את זה כל הזמן. כותבים `` `${a} (${b})` ``, או שמים את הנקודתיים ב-JSX.
 - **כל מחרוזת `https://` נחשבת פנייה החוצה, גם בבדיקות ובקבועים.** רק `href` על `<a>`, `<area>` או `Link` מ-`next/link` פטור. קישור למקור בקומפוננטת פוטר שאינה אחת מאלה נספר.

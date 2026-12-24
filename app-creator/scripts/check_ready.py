@@ -2,10 +2,11 @@
 """Pre-submission readiness check for a Skills IL App.
 
 Checks what the App validator does not: the validator build you ran, the git tag, the tag
-ruleset on GitHub, the Live demo as the site will load it, and the listing images.
+ruleset on GitHub, the Live demo as the site will load it, the listing images, and that the value
+check (references/value.md) was filled in. It cannot tell whether the answers are true.
 
     python3 scripts/check_ready.py --app . --app-checks ../app-checks --tag v1.0.0 \
-        [--logo logo.png --mobile mobile.png --desktop desktop.png] [--json]
+        --value ../<name>-listing/VALUE.md [--logo logo.png --mobile mobile.png --desktop desktop.png] [--json]
 
 Exit codes: 0 ready (warnings allowed), 1 at least one FAIL, 2 something could not be checked
 (never a pass). Needs git, node and an authenticated gh CLI. Standard library only.
@@ -180,6 +181,32 @@ def parse_curl_headers(raw: str):
             k, v = line.split(":", 1)
             headers[k.strip().lower()] = v.strip()
     return status, headers
+
+
+VALUE_FIELDS = ("Who and when", "Today", "Why switch", "Proof", "Result", "Decision", "Real task")
+VALUE_DECISIONS = {"build": "PASS", "build without proof": "WARN"}
+VALUE_BLANK_RE = re.compile(r"^(?:[.\u2026\s]*|<.*>|todo|tbd|not known|none|no|n/a|אין|לא)[.\s]*$", re.I)
+
+
+def judge_value(text: str):
+    """Is the value check filled in, with a decision to build and a real job done in the App?"""
+    fields = {}
+    for line in text.splitlines():
+        label, colon, value = line.strip().lstrip("-* ").partition(":")
+        if colon and label.strip("* ") in VALUE_FIELDS:
+            fields[label.strip("* ")] = value.strip("* ")
+    decision = fields.get("Decision", "").rstrip(".").lower()
+    missing = [f for f in VALUE_FIELDS if VALUE_BLANK_RE.match(fields.get(f, ""))]
+    # Someone may choose to build without answers, but nobody may skip the real job.
+    blocking = [f for f in missing if f == "Real task"] if decision == "build without proof" else missing
+    if blocking:
+        return "FAIL", "not answered: " + ", ".join(blocking)
+    if decision not in VALUE_DECISIONS:
+        return "FAIL", f"Decision is {decision!r}, not 'build' or 'build without proof'"
+    if VALUE_DECISIONS[decision] == "WARN":
+        unknown = f" (not known: {', '.join(missing)})" if missing else ""
+        return "WARN", f"built without proof that anyone wants it{unknown}; say so in the reviewer notes"
+    return "PASS", "every question is answered (the script cannot tell whether the answers are true)"
 
 
 # ---------- checks with side effects ----------
@@ -436,6 +463,23 @@ def check_demo(rep, manifest):
             "" if banner else "Set NEXT_PUBLIC_DEMO_MODE=1 for the Production environment and redeploy, so the build bakes it in.")
 
 
+def check_value(rep, value, app: Path):
+    fix = "Follow references/value.md."
+    if not value:
+        rep.add("ERROR", "value check", "no --value file given, so nothing shows that the App is useful to anyone", fix)
+        return
+    path = Path(value).resolve()
+    if not path.is_file():
+        rep.add("FAIL", "value check", f"{value} not found", fix)
+        return
+    if app in path.parents:
+        rep.add("FAIL", "value check", "the file is inside the App's folder, which is public, and it may name real people",
+                "Move it to ../<name>-listing/ and make sure it was never committed.")
+        return
+    status, detail = judge_value(path.read_text(encoding="utf-8"))
+    rep.add(status, "value check", detail, "" if status == "PASS" else fix)
+
+
 def check_images(rep, paths: dict):
     for kind, p in paths.items():
         if not p:
@@ -456,6 +500,7 @@ def main(argv=None):
     ap.add_argument("--app", default=".")
     ap.add_argument("--app-checks", required=True, help="path to a clone of skills-il/app-checks")
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--value", help="path to VALUE.md, kept outside the App's folder")
     ap.add_argument("--logo")
     ap.add_argument("--mobile")
     ap.add_argument("--desktop")
@@ -477,6 +522,7 @@ def main(argv=None):
         rep.add("ERROR", "demo", "skipped with --skip-demo, so this run cannot say the App is ready", "Deploy, then run without --skip-demo.")
     else:
         guarded("demo", check_demo, rep, manifest)
+    guarded("value check", check_value, rep, a.value, app)
     guarded("images", check_images, rep, {"logo": a.logo, "screenshot_mobile": a.mobile, "screenshot_desktop": a.desktop})
     code = rep.exit_code()
     if a.json:
